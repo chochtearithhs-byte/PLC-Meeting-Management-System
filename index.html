@@ -230,22 +230,6 @@
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
             </form>
-
-            <!-- Demo Quick Login Buttons for 3 Roles -->
-            <div class="relative z-10 mt-6 pt-5 border-t border-slate-300/70 space-y-2">
-                <p class="text-center text-xs text-slate-500 font-medium mb-2">សាកល្បងចូលប្រើតាមតួនាទី (Demo Accounts)៖</p>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="loginDemoRole('admin')" class="py-2 px-2 bg-rose-50/90 hover:bg-rose-100 border border-rose-200 rounded-xl text-[11px] font-bold text-rose-800 transition text-center">
-                        Admin<br><span class="font-normal text-[10px]">គ្រប់គ្រងទាំងមូល</span>
-                    </button>
-                    <button type="button" onclick="loginDemoRole('head')" class="py-2 px-2 bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-[11px] font-bold text-indigo-800 transition text-center">
-                        ប្រធានក្រុម<br><span class="font-normal text-[10px]">បញ្ចូល/កែប្រែ</span>
-                    </button>
-                    <button type="button" onclick="loginDemoRole('teacher')" class="py-2 px-2 bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-800 transition text-center">
-                        គ្រូបង្រៀន<br><span class="font-normal text-[10px]">មើលទិន្នន័យ</span>
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -1154,17 +1138,6 @@
         }
 
         // ==================== AUTHENTICATION ====================
-        function loginDemoRole(role) {
-            const users = getUsers();
-            const found = users.find(u => (u.role || '').toLowerCase() === role);
-            if (found) {
-                document.getElementById('authUserName').value = found.name;
-                document.getElementById('authSchoolName').value = found.school || 'វិទ្យាល័យ ព្រះអង្គឌួង';
-                document.getElementById('authPasscode').value = found.passcode;
-                document.getElementById('authForm').dispatchEvent(new Event('submit'));
-            }
-        }
-
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const name = document.getElementById('authUserName').value.trim();
