@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍CPDគ្រូបង្រៀន</title>
+    <meta name="theme-color" content="#1E293B">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --moeys-blue: #F8FAFC;
+            --moeys-green: #94A3B8;
+            --bg-light: #F4F6F9;
+        }
+        body {
+            font-family: 'Kantumruy Pro', 'Battambang', 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        input, select, textarea {
+            color: #000000 !important;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #94A3B8 !important;
+        }
+        #academicYearSelect {
+            color: #000000 !important;
+        }
+        #academicYearSelect option {
+            color: #000000 !important;
+        }
+        /* ផ្ទាំងជូនដំណឹងរត់នៅផ្នែកខាងលើគេបង្អស់ (Topmost Announcement Ticker) */
+        .announcement-bar {
+            background-color: #0284C7;
+            border-bottom: 1px solid #FFFFFF;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .announcement-track {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marqueeScroll 28s linear infinite;
+        }
+        .announcement-bar:hover .announcement-track {
+            animation-play-state: paused;
+        }
+        @keyframes marqueeScroll {
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+        /* ផ្ទៃខាងក្រោយ Login មានរូបភាពពេញអេក្រង់ */
+        .cosmic-bg {
+            background: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.45)),
+                url('https://lh3.googleusercontent.com/d/1X1-k4jsX2F3CkNUUyPcUtgXowIdRC6Um') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .orbit-ring {
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+            top: 50%;
+            left: 32%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        /* ផ្ទាំង Login កណ្តាលមានរូបភាពផ្ទៃខាងក្រោយស្រាលៗ */
+        .login-center-panel {
+            background: linear-gradient(180deg, rgba(248, 250, 252, 0.94) 0%, rgba(241, 245, 249, 0.92) 100%);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.45);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-panel-bg-img {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://lh3.googleusercontent.com/d/1mGVFFMVNkaM7cyndEQctonpTa6gOvFaN');
+            background-repeat: no-repeat;
+            background-position: center 72%;
+            background-size: 310px;
+            opacity: 0.06;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .login-btn-gradient {
+            background: linear-gradient(90deg, #E2E8E0 0%, #E2E8E0 100%);
+            color: #000000 !important;
+            border: 1px solid #CBD5E1;
+            transition: all 0.25s ease;
+        }
+        .login-btn-gradient:hover {
+            background: linear-gradient(90deg, #0369A1 0%, #075985 100%);
+            color: #FFFFFF !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);
+        }
+        /* រូបភាពខាងក្រោយ Banner ប្រធានក្រុម */
+        .head-banner-bg {
+            background: #E2E8E0;
+            border: 1px solid #CBD5E1;
+            position: relative;
+            overflow: hidden;
+        }
+        .head-banner-watermark {
+            position: absolute;
+            right: 22%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 170px;
+            height: 170px;
+            background-image: url('https://lh3.googleusercontent.com/d/1mGVFFMVNkaM7cyndEQctonpTa6gOvFaN');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.14;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .tab-pill { transition: all 0.2s ease; }
+        .tab-pill-active {
+            background-color: #0284C7;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- GLOBAL TOAST -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== 1. LOGIN VIEW ==================== -->
+    <div id="authView" class="cosmic-bg min-h-screen w-full flex justify-center items-stretch relative">
+        <div class="orbit-ring w-[260px] h-[160px] rotate-[-12deg]"></div>
+        <div class="orbit-ring w-[440px] h-[280px] rotate-[-12deg]"></div>
+        <div class="orbit-ring w-[680px] h-[440px] rotate-[-12deg]"></div>
+
+        <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
+            <div id="loginCloudStatus" class="flex items-center gap-1.5 bg-white/15 text-white border border-white/25 px-3 py-1.5 rounded-xl text-xs backdrop-blur-md">
+                <i data-lucide="cloud" class="w-4 h-4 text-emerald-300"></i>
+                <span>Cloud</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+        </div>
+
+        <div class="login-center-panel w-full max-w-[470px] min-h-screen z-20 flex flex-col justify-center px-6 sm:px-10 py-10">
+            <!-- រូបភាពនៅផ្នែកខាងក្រោយផ្ទាំង Username -->
+            <div class="login-panel-bg-img"></div>
+
+            <div class="relative z-10 flex flex-col items-center mb-6">
+                <div class="w-24 h-24 rounded-full bg-white shadow-md flex items-center justify-center p-1.5 mb-4 border-2 border-amber-400/70 overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/d/1mGVFFMVNkaM7cyndEQctonpTa6gOvFaN"
+                         onerror="this.onerror=null; this.src='https://placehold.co/120x120/0284C7/FFFFFF?text=PLC';"
+                         alt="School Logo" class="w-full h-full object-contain rounded-full">
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-center">ចូលប្រើប្រព័ន្ធគ្រប់គ្រងCPD</h1>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 text-center">របាយការណ៍ប្រជុំ PLC • ផែនការគន្លងអាជីព • សង្កេតថ្នាក់រៀន</p>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="relative z-10 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1 ml-1">ឈ្មោះគណនី (Admin / ប្រធានក្រុម / គ្រូបង្រៀន) *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="authUserName" required placeholder="បញ្ចូលឈ្មោះគណនីរបស់អ្នក"
+                            class="w-full pl-10 pr-4 py-3 bg-white/95 border border-slate-200 rounded-xl text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#0284C7] shadow-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1 ml-1">ឈ្មោះសាលារៀន *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="school" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="authSchoolName" required value="វិទ្យាល័យ ព្រះអង្គឌួង"
+                            class="w-full pl-10 pr-4 py-3 bg-white/95 border border-slate-200 rounded-xl text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#0284C7] shadow-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1 ml-1">លេខកូដសម្ងាត់ (Passcode) *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                        </span>
+                        <input type="password" id="authPasscode" required placeholder="បញ្ចូលលេខកូដសម្ងាត់"
+                            class="w-full pl-10 pr-11 py-3 bg-white/95 border border-slate-200 rounded-xl text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#0284C7] shadow-sm">
+                        <button type="button" onclick="togglePasswordVisibility('authPasscode', 'eyeIcon')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="eyeIcon" data-lucide="eye-off" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full py-3.5 rounded-xl font-bold text-sm sm:text-base login-btn-gradient shadow-md flex items-center justify-center gap-2 mt-2">
+                    <span>ចូលប្រើប្រាស់ប្រព័ន្ធ</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Demo Quick Login Buttons for 3 Roles -->
+            <div class="relative z-10 mt-6 pt-5 border-t border-slate-300/70 space-y-2">
+                <p class="text-center text-xs text-slate-500 font-medium mb-2">សាកល្បងចូលប្រើតាមតួនាទី (Demo Accounts)៖</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="loginDemoRole('admin')" class="py-2 px-2 bg-rose-50/90 hover:bg-rose-100 border border-rose-200 rounded-xl text-[11px] font-bold text-rose-800 transition text-center">
+                        Admin<br><span class="font-normal text-[10px]">គ្រប់គ្រងទាំងមូល</span>
+                    </button>
+                    <button type="button" onclick="loginDemoRole('head')" class="py-2 px-2 bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-[11px] font-bold text-indigo-800 transition text-center">
+                        ប្រធានក្រុម<br><span class="font-normal text-[10px]">បញ្ចូល/កែប្រែ</span>
+                    </button>
+                    <button type="button" onclick="loginDemoRole('teacher')" class="py-2 px-2 bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-800 transition text-center">
+                        គ្រូបង្រៀន<br><span class="font-normal text-[10px]">មើលទិន្នន័យ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN DASHBOARD VIEW ==================== -->
+    <div id="dashboardView" class="hidden min-h-screen flex flex-col">
+
+        <!-- ==================== ផ្ទាំងជូនដំណឹងនៅផ្នែកខាងលើគេបង្អស់ (TOPMOST ANNOUNCEMENT BAR) ==================== -->
+        <div class="sticky top-0 z-50">
+            <div class="announcement-bar h-9 px-4 flex items-center justify-between shadow-2xs">
+                <div class="flex-1 overflow-hidden">
+                    <div id="topAnnouncementText" class="announcement-track text-xs sm:text-sm font-bold text-white">
+                        សូមស្វាគមន៍មកកាន់ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍ CPD គ្រូបង្រៀន ប្រចាំវិទ្យាល័យព្រះអង្គឌួង | សូមប្រធានក្រុមបច្ចេកទេសនីមួយៗ បញ្ចូលរបាយការណ៍ប្រជុំ PLC ផែនការគន្លងអាជីព និងសម្រង់វត្តមានគ្រូបង្រៀនឱ្យបានទៀងទាត់!
+                    </div>
+                </div>
+                <button id="btnEditAnnouncement" onclick="openAnnouncementModal()" title="កែប្រែសារជូនដំណឹង" class="hidden ml-3 px-2.5 py-1 rounded-lg bg-[#1D4ED8] hover:bg-blue-800 text-white text-[11px] font-semibold flex items-center gap-1 flex-shrink-0 transition">
+                    <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">កែសារជូនដំណឹង</span>
+                </button>
+            </div>
+
+            <!-- Top Navbar -->
+            <header class="bg-[#E2E8E0] text-slate-900 h-16 px-4 lg:px-6 flex items-center justify-between shadow-md border-b border-slate-300">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-black/10 transition text-slate-800">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-white p-0.5 flex items-center justify-center shadow overflow-hidden">
+                            <img src="https://lh3.googleusercontent.com/d/1mGVFFMVNkaM7cyndEQctonpTa6gOvFaN"
+                                onerror="this.onerror=null; this.src='https://placehold.co/80x80/0284C7/FFFFFF?text=PLC';"
+                                alt="Logo" class="w-full h-full object-contain rounded-full">
+                        </div>
+                        <span class="font-bold text-sm sm:text-base hidden md:inline tracking-wide text-slate-900">ប្រព័ន្ធគ្រប់គ្រងCPDគ្រូបង្រៀន</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-white/80 border border-slate-300 px-3 py-1.5 rounded-full text-xs sm:text-sm shadow-2xs">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#000000]"></i>
+                        <span class="hidden sm:inline text-slate-700 font-medium">ឆ្នាំសិក្សា:</span>
+                        <select id="academicYearSelect" onchange="changeAcademicYear(this.value)" style="color: #000000 !important;" class="bg-transparent font-bold text-[#000000] focus:outline-none cursor-pointer">
+                            <option value="2025-2026" class="text-[#000000]">2025-2026</option>
+                            <option value="2026-2027" selected class="text-[#000000]">2026-2027</option>
+                            <option value="2027-2028" class="text-[#000000]">2027-2028</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="syncWithGoogleCloud(true)" title="ធ្វើការកែប្រែទិន្នន័យថ្មី" class="flex items-center gap-1.5 bg-white/80 hover:bg-white border border-slate-300 text-slate-800 px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-2xs">
+                        <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#0284C7]"></i>
+                        <span class="hidden sm:inline">Sync</span>
+                    </button>
+
+                    <div class="flex items-center gap-2 pl-2 border-l border-slate-300">
+                        <img id="navAvatar" src="https://lh3.googleusercontent.com/d/1mGVFFMVNkaM7cyndEQctonpTa6gOvFaN"
+                             onerror="this.onerror=null; this.src='https://placehold.co/80x80/0284C7/FFFFFF?text=U';"
+                             alt="User" class="w-8 h-8 rounded-full object-contain border border-slate-300 bg-white p-0.5">
+                        <div class="hidden sm:flex flex-col text-left leading-tight">
+                            <span id="navUserName" class="text-xs sm:text-sm font-bold text-slate-900 max-w-[140px] truncate">អ្នកប្រើប្រាស់</span>
+                            <span id="navRoleLabel" class="text-[10px] text-[#000000] font-bold">តួនាទី</span>
+                        </div>
+                        <button onclick="logout()" class="ml-1 p-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition flex items-center gap-1 text-xs font-medium shadow-xs" title="ចាកចេញ">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span class="hidden md:inline">ចាកចេញ</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+        </div>
+
+        <!-- Body Container -->
+        <div class="flex flex-1 relative">
+            <!-- Left Sidebar -->
+            <aside id="sidebar" class="w-68 bg-white border-r border-slate-200 flex-shrink-0 fixed lg:static inset-y-0 left-0 z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out pt-[100px] lg:pt-0 flex flex-col justify-between">
+                <div class="p-4 space-y-1.5">
+                    <p class="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">ម៉ឺនុយគ្រប់គ្រងឯកសារ</p>
+
+                    <button onclick="switchMainSection('records')" id="sideBtnRecords" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sky-50 text-[#0284C7] border border-sky-200/70 transition">
+                        <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+                        <span>ឯកសារ CPD & របាយការណ៍</span>
+                    </button>
+
+                    <button onclick="switchMainSection('statistics')" id="sideBtnStatistics" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>ស្ថិតិ និងវត្តមានគ្រូតាមថ្ងៃ</span>
+                    </button>
+
+                    <button onclick="switchMainSection('usersAdmin')" id="sideBtnUsersAdmin" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <i data-lucide="users-cog" class="w-4 h-4 text-rose-600"></i>
+                        <span>គ្រប់គ្រងគណនី</span>
+                    </button>
+
+                    <button onclick="switchMainSection('backend')" id="sideBtnBackend" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                        <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                        <span>កំពុងមានការតភ្ជាប់ប្រព័ន្ធ</span>
+                    </button>
+                </div>
+
+                <div class="p-4 m-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-2">
+                    <div class="flex items-center justify-between font-semibold text-slate-700">
+                        <span class="flex items-center gap-1.5">
+                            <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-[#0284C7]"></i>
+                            <span>Cloud</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-semibold">Auto-Save</span>
+                    </div>
+                    <p class="text-slate-500 leading-relaxed">រាល់ឯកសារទាំងអស់ត្រូវបានរៀបចំទុកតាមក្រុមបច្ចេកទេសដោយស្វ័យប្រវត្តិ។</p>
+                    <a id="sidebarDriveFolderBtn" href="#" target="_blank" class="hidden w-full py-2 bg-[#0284C7] hover:bg-[#0369A1] text-white text-center font-semibold rounded-lg transition">
+                        បើកថតឯកសារមេ
+                    </a>
+                </div>
+            </aside>
+
+            <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden"></div>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 overflow-x-hidden">
+
+                <!-- ==================== ROLE & DEPARTMENT FILTER HEADER (WITH WATERMARK IMAGE) ==================== -->
+                <div class="head-banner-bg rounded-2xl text-[#000000] p-6 shadow-md">
+                    <!-- រូបភាពនៅផ្នែកខាងក្រោយផ្ទាំងប្រធានក្រុម -->
+                    <div class="head-banner-watermark"></div>
+                    <div class="absolute -right-8 -bottom-10 w-44 h-44 rounded-full bg-slate-400/15 pointer-events-none"></div>
+                    <div class="absolute left-1/3 -top-12 w-36 h-36 rounded-full bg-slate-400/10 pointer-events-none"></div>
+
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                        <div class="flex items-center gap-4">
+                            <!-- រូបភាពនិមិត្តសញ្ញានៅខាងមុខឈ្មោះប្រធានក្រុម -->
+                            <div class="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-md border-2 border-amber-400 flex-shrink-0 hidden sm:flex items-center justify-center">
+                                <img src="https://lh3.googleusercontent.com/d/1mGVFFMVNkaM7cyndEQctonpTa6gOvFaN"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/100x100/0284C7/FFFFFF?text=PLC';"
+                                    alt="Badge" class="w-full h-full object-contain rounded-xl">
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 id="bannerUserName" class="text-xl sm:text-2xl font-bold text-[#000000]">ឈ្មោះអ្នកប្រើប្រាស់</h2>
+                                    <span id="bannerRoleBadge" class="px-3 py-0.5 rounded-full bg-white/80 text-[#000000] border border-slate-300 text-xs font-bold">តួនាទី</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-[#000000] flex flex-wrap items-center gap-3">
+                                    <span><i data-lucide="building-2" class="w-3.5 h-3.5 inline mr-1 text-[#000000]"></i><span id="bannerSchool">វិទ្យាល័យ ព្រះអង្គឌួង</span></span>
+                                    <span>•</span>
+                                    <span><i data-lucide="layers" class="w-3.5 h-3.5 inline mr-1 text-[#000000]"></i>ក្រុមបច្ចេកទេស៖ <strong id="bannerDepartment" class="text-[#000000]">ជីវវិទ្យា</strong></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white/70 p-3 rounded-xl border border-slate-300">
+                            <label class="text-xs font-bold text-[#000000] whitespace-nowrap">ក្រុមបច្ចេកទេស៖</label>
+                            <select id="departmentFilterSelect" onchange="handleDepartmentFilterChange(this.value)"
+                                class="px-3 py-2 bg-white text-[#000000] border border-slate-300 rounded-lg text-xs sm:text-sm font-bold focus:outline-none">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Permission Info Bar -->
+                <div id="permissionBanner" class="bg-white rounded-2xl border-l-4 border-[#0284C7] p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-sky-100 text-[#0284C7] flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="shield" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 id="permTitle" class="font-bold text-slate-800 text-sm">សិទ្ធិប្រើប្រាស់ប្រព័ន្ធ</h4>
+                            <p id="permDesc" class="text-xs text-slate-500 mt-0.5">ព័ត៌មានលម្អិតអំពីសិទ្ធិគ្រប់គ្រងឯកសារ</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnManageCategories" onclick="openCategoryModal()" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="folder-plus" class="w-4 h-4 text-indigo-600"></i>
+                            <span>បន្ថែមមុខងារ/ប្រភេទថ្មី</span>
+                        </button>
+
+                        <button id="btnAddNewRecord" onclick="openRecordModal()" class="hidden px-4 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>បញ្ចូលឯកសារ / របាយការណ៍ថ្មី</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== SECTION 1: RECORDS & MODULES ==================== -->
+                <div id="sectionRecords" class="space-y-5">
+                    <div class="bg-white p-2.5 rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+                        <div id="categoryTabsContainer" class="flex items-center gap-1.5 min-w-max"></div>
+                    </div>
+
+                    <div id="plcSubFilterBar" class="hidden bg-sky-50/80 border border-sky-200 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-[#1E293B] flex items-center gap-1.5">
+                            <i data-lucide="filter" class="w-4 h-4 text-[#0284C7]"></i>
+                            <span>ផ្នែករងនៃរបាយការណ៍ប្រជុំ PLC៖</span>
+                        </span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setPlcSubFilter('all')" id="plcSub_all" class="px-3 py-1 rounded-lg bg-[#0284C7] text-white text-xs font-semibold">ទាំងអស់</button>
+                            <button onclick="setPlcSubFilter('ផែនការប្រជុំប្រចាំឆ្នាំ')" id="plcSub_plan" class="px-3 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-50">ផែនការប្រជុំប្រចាំឆ្នាំ</button>
+                            <button onclick="setPlcSubFilter('របៀបវារៈប្រជុំតាមសប្ដាហ៍')" id="plcSub_agenda" class="px-3 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-50">របៀបវារៈប្រជុំតាមសប្ដាហ៍</button>
+                            <button onclick="setPlcSubFilter('កំណត់ហេតុប្រជុំ')" id="plcSub_minutes" class="px-3 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-50">កំណត់ហេតុប្រជុំ</button>
+                            <button onclick="setPlcSubFilter('សម្រង់វត្តមាននិងអវត្តមាន')" id="plcSub_attendance" class="px-3 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-50">សម្រង់វត្តមាន និងអវត្តមាន</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 id="tableSectionTitle" class="font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-[#0284C7]"></i>
+                                    <span>បញ្ជីឯកសារ និងរបាយការណ៍ទាំងអស់</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">ឯកសារទាំងអស់ត្រូវបានភ្ជាប់ដោយស្វ័យប្រវត្តិ</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="relative">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="tableSearchInput" oninput="renderRecordsTable()" placeholder="ស្វែងរកចំណងជើង, ខែ/សប្ដាហ៍..."
+                                           class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto relative">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-[#0284C7] text-white text-xs sm:text-sm">
+                                        <th class="py-3.5 px-3 font-semibold w-10 text-center">#</th>
+                                        <th class="py-3.5 px-3 font-semibold whitespace-nowrap">មុខងារ / ប្រភេទ</th>
+                                        <th class="py-3.5 px-3 font-semibold whitespace-nowrap">ផ្នែករង / ខែ / សប្ដាហ៍</th>
+                                        <th class="py-3.5 px-3 font-semibold">ចំណងជើងឯកសារ / ខ្លឹមសារសង្ខេប</th>
+                                        <th class="py-3.5 px-3 font-semibold whitespace-nowrap">ក្រុមបច្ចេកទេស</th>
+                                        <th class="py-3.5 px-3 font-semibold whitespace-nowrap">កាលបរិច្ឆេទ (ថ្ងៃ-ខែ-ឆ្នាំ)</th>
+                                        <th class="py-3.5 px-3 font-semibold whitespace-nowrap">អ្នកពាក់ព័ន្ធ / វត្តមាន</th>
+                                        <th class="py-3.5 px-3 font-semibold text-center whitespace-nowrap">ឯកសារភ្ជាប់</th>
+                                        <th id="tableActionsHeader" class="py-3.5 px-3 font-semibold text-center whitespace-nowrap sticky right-0 bg-[#0284C7]">សកម្មភាព</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="tableEmptyState" class="hidden py-12 px-4 text-center">
+                            <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                                <i data-lucide="folder-open" class="w-7 h-7"></i>
+                            </div>
+                            <p class="font-semibold text-slate-700">មិនទាន់មានឯកសារក្នុងផ្នែកនេះនៅឡើយទេ</p>
+                            <p class="text-xs text-slate-500 mt-1">ទិន្នន័យនឹងបង្ហាញនៅទីនេះនៅពេលមានការបញ្ចូលរួចរាល់</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SECTION 2: STATISTICS & TEACHER ATTENDANCE BY DATE ==================== -->
+                <div id="sectionStatistics" class="hidden space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-6 h-6 text-[#0284C7]"></i>
+                                <span>គ្រប់គ្រងស្ថិតិសកម្មភាព វត្តមាន និងអវត្តមានគ្រូតាមកាលបរិច្ឆេទ</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">វិភាគទិន្នន័យសកម្មភាពគ្រប់មុខងារ និងសម្រង់វត្តមាន/អវត្តមានគ្រូបង្រៀនតាមថ្ងៃនីមួយៗ</p>
+                        </div>
+                        <button onclick="exportRecordsCSV()" class="px-4 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>ទាញយករបាយការណ៍ Excel (CSV)</span>
+                        </button>
+                    </div>
+
+                    <!-- ផ្ទាំងតម្រងស្ថិតិតាម ប្រភេទសកម្មភាព ក្រុមបច្ចេកទេស និងកាលបរិច្ឆេទ -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">ប្រភេទសកម្មភាព / មុខងារ៖</label>
+                                <select id="statCategoryFilter" onchange="onStatFilterChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-black focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">ជ្រើសរើសក្រុមបច្ចេកទេស៖</label>
+                                <select id="statDeptFilter" onchange="onStatFilterChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-black focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">ជ្រើសរើសកាលបរិច្ឆេទ / កំណត់ត្រា៖</label>
+                                <select id="statDateRecordFilter" onchange="renderAttendanceDateBreakdown()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-black focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- កាតសង្ខេបស្ថិតិ ៤ ប្រអប់ -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="attendanceSummaryCards">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
+                            <p class="text-xs font-semibold text-slate-500">ប្រភេទស្ថិតិ / សកម្មភាព</p>
+                            <h4 id="statBoxActivityName" class="text-base sm:text-lg font-bold text-slate-900 mt-1.5 line-clamp-1">-</h4>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
+                            <p class="text-xs font-semibold text-slate-500">គ្រូសរុបក្នុងក្រុមបច្ចេកទេស</p>
+                            <h4 id="statBoxTotalTeachers" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h4>
+                        </div>
+                        <div class="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-200 shadow-sm text-center">
+                            <p class="text-xs font-semibold text-emerald-800">វត្តមានសរុប</p>
+                            <h4 id="statBoxPresentCount" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">0 (0%)</h4>
+                        </div>
+                        <div class="bg-rose-50/70 p-5 rounded-2xl border border-rose-200 shadow-sm text-center">
+                            <p class="text-xs font-semibold text-rose-800">អវត្តមានសរុប</p>
+                            <h4 id="statBoxAbsentCount" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</h4>
+                        </div>
+                    </div>
+
+                    <!-- តារាងបង្ហាញបញ្ជីឈ្មោះគ្រូ មានវត្តមាន (ពណ៌បៃតង) និង អវត្តមាន (ពណ៌ក្រហម) តាមកាលបរិច្ឆេទ -->
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 id="statDetailHeaderTitle" class="text-base sm:text-lg font-bold text-slate-900">ក្រុមបច្ចេកទេស៖ -</h3>
+                                <p id="statDetailSubInfo" class="text-xs text-slate-500 mt-0.5">កាលបរិច្ឆេទ៖ - | ចំនួនគ្រូសរុប៖ 0 នាក់</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="statBadgePresent" class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">វត្តមាន៖ 0 (0%)</span>
+                                <span id="statBadgeAbsent" class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">អវត្តមាន៖ 0</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <!-- ប្រអប់ខាងឆ្វេង៖ គ្រូមានវត្តមាន -->
+                            <div class="rounded-2xl bg-emerald-50/40 border border-emerald-200 p-4 space-y-3">
+                                <h4 id="presentListHeader" class="font-bold text-emerald-700 text-sm sm:text-base flex items-center gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>មានវត្តមាន (0 នាក់)</span>
+                                </h4>
+                                <div id="presentTeachersList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                            </div>
+
+                            <!-- ប្រអប់ខាងស្តាំ៖ គ្រូអវត្តមាន -->
+                            <div class="rounded-2xl bg-rose-50/40 border border-rose-200 p-4 space-y-3">
+                                <h4 id="absentListHeader" class="font-bold text-rose-600 text-sm sm:text-base flex items-center gap-2">
+                                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    <span>អវត្តមាន (0 នាក់)</span>
+                                </h4>
+                                <div id="absentTeachersList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- កាតស្ថិតិឯកសារតាមមុខងារ និងក្រាហ្វិកដើម -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="statsCardsGrid"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-4">ចំនួនឯកសារតាមមុខងារនីមួយៗ</h3>
+                            <div class="h-64 flex items-center justify-center">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-4">សកម្មភាពតាមក្រុមបច្ចេកទេស</h3>
+                            <div class="h-64 flex items-center justify-center">
+                                <canvas id="deptChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SECTION 3: ADMIN USER & DEPT MANAGEMENT ==================== -->
+                <div id="sectionUsersAdmin" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                    <i data-lucide="user-plus" class="w-5 h-5 text-rose-600"></i>
+                                    <span>គ្រប់គ្រងគណនីអ្នកប្រើប្រាស់ (Admin Only)</span>
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">ទាញទិន្នន័យដោយផ្ទាល់ពី Google Sheet "Users" (ឈ្មោះគ្រូតាមក្រុមបច្ចេកទេសនឹងបង្ហាញជា Checkboxes ស្វ័យប្រវត្តិ)</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="syncWithGoogleCloud(true)" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284C7] border border-sky-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                    <span>ទាញឈ្មោះពី Sheet</span>
+                                </button>
+                                <button onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>បន្ថែមគណនីថ្មី</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white">
+                                        <th class="py-3 px-3">#</th>
+                                        <th class="py-3 px-3">អត្តលេខ (UserID)</th>
+                                        <th class="py-3 px-3">ឈ្មោះគណនី (FullName)</th>
+                                        <th class="py-3 px-3">តួនាទី (Role)</th>
+                                        <th class="py-3 px-3">ក្រុមបច្ចេកទេស</th>
+                                        <th class="py-3 px-3">លេខកូដសម្ងាត់</th>
+                                        <th class="py-3 px-3 text-center">សកម្មភាព</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersAdminTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SECTION 4: CLOUD BACKEND ==================== -->
+                <div id="sectionBackend" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="cloud-cog" class="w-6 h-6 text-[#0284C7]"></i>
+                            <span>ការកំណត់តំណភ្ជាប់</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            មុខងារនេះត្រូវបានបិទការកែប្រែជាបណ្ដោះអាស្ន។
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="url" id="gasUrlInput" disabled readonly
+                                   class="flex-1 px-4 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-400 cursor-not-allowed">
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="pt-4 pb-6 text-center text-xs text-slate-500 border-t border-slate-200/80">
+                    ប្រព័ន្ធគ្រប់គ្រងរបាយការណ៍ CPDគ្រូបង្រៀន រក្សាសិទ្ធដោយ ជុច ធារិត &bull; ឆ្នាំ២០២៦
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 1: ADD / EDIT RECORD (WITH CHECKBOXES ATTENDANCE) ==================== -->
+    <div id="recordModal" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+            <div class="bg-[#0284C7] text-white px-6 py-4 flex items-center justify-between">
+                <h3 id="recordModalTitle" class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                    <span>បញ្ចូលឯកសារ / របាយការណ៍ថ្មី</span>
+                </h3>
+                <button onclick="closeRecordModal()" class="p-1 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="recordForm" onsubmit="handleSaveRecord(event)" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+                <input type="hidden" id="editRecordId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ប្រភេទមុខងារ *</label>
+                        <select id="recCategory" onchange="handleRecCategoryChange()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ក្រុមបច្ចេកទេស *</label>
+                        <select id="recDepartment" onchange="renderDepartmentCheckboxes()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div id="subCategoryWrapper">
+                        <label id="subCategoryLabel" class="block text-xs font-semibold text-slate-700 mb-1">ផ្នែករង / ខែ / សប្ដាហ៍ *</label>
+                        <select id="recSubCategorySelect" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                            <option value="ផែនការប្រជុំប្រចាំឆ្នាំ">១. ផែនការប្រជុំប្រចាំឆ្នាំ</option>
+                            <option value="របៀបវារៈប្រជុំតាមសប្ដាហ៍">២. របៀបវារៈប្រជុំតាមសប្ដាហ៍នីមួយៗ</option>
+                            <option value="កំណត់ហេតុប្រជុំ">៣. កំណត់ហេតុប្រជុំ</option>
+                            <option value="សម្រង់វត្តមាននិងអវត្តមាន">៤. សម្រង់វត្តមាន និងអវត្តមានសមាសភាគប្រជុំ</option>
+                        </select>
+                        <input type="text" id="recSubCategoryInput" placeholder="ឧ. ខែមករា ២០២៦ ឬ សប្ដាហ៍ទី១"
+                               class="hidden w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">កាលបរិច្ឆេទ *</label>
+                        <input type="date" id="recDate" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ចំណងជើងឯកសារ / ប្រធានបទ *</label>
+                    <input type="text" id="recTitle" required placeholder="ឧ. កំណត់ហេតុប្រជុំ PLC សប្ដាហ៍ទី២ ខែធ្នូ ស្ដីពីវិធីសាស្ត្របង្រៀន STEM"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                </div>
+
+                <!-- ផ្នែក Checkboxes សម្រង់វត្តមាន និងអវត្តមានសមាជិកក្រុម (ទាញចេញពី Username តាមក្រុមបច្ចេកទេស) -->
+                <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800">
+                                <i data-lucide="check-square" class="w-3.5 h-3.5 inline text-[#0284C7] mr-1"></i>
+                                សម្រង់វត្តមាន និងអវត្តមានសមាជិកក្រុម (ទាញឈ្មោះពីគណនីតាមក្រុមបច្ចេកទេស)
+                            </label>
+                            <p class="text-[11px] text-slate-500">ធីកប្រអប់ (✓) សម្រាប់គ្រូ <strong>មានវត្តមាន</strong> ឬដកធីកចេញសម្រាប់គ្រូ <strong>អវត្តមាន</strong></p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="toggleAllMemberCheckboxes(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">
+                                វត្តមានទាំងអស់
+                            </button>
+                            <button type="button" onclick="toggleAllMemberCheckboxes(false)" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-semibold">
+                                អវត្តមានទាំងអស់
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="memberCheckboxesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto p-1">
+                        <!-- Checkboxes will be injected dynamically here -->
+                    </div>
+
+                    <div id="attendanceLiveSummary" class="text-xs font-semibold text-[#0284C7] bg-white px-3 py-2 rounded-lg border border-sky-100">
+                        សង្ខេប៖ វត្តមាន 0 នាក់ | អវត្តមាន 0 នាក់
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">គ្រូបង្រៀនពាក់ព័ន្ធ (ស្វ័យប្រវត្តិ/បន្ថែម)</label>
+                        <input type="text" id="recTargetTeacher" placeholder="ឧ. ជុច ធារិត ឬ ទាំងអស់ក្នុងក្រុម"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">កំណត់សម្គាល់វត្តមាន / អវត្តមាន</label>
+                        <input type="text" id="recAttendance" placeholder="ឧ. វត្តមាន ៨/៨ នាក់ (អវត្តមាន ០)"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ខ្លឹមសារសង្ខេប / លទ្ធផល</label>
+                    <textarea id="recDescription" rows="2" placeholder="បញ្ចូលខ្លឹមសារសង្ខេបនៃរបាយការណ៍..."
+                              class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#0284C7] focus:outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Upload ឯកសារ (PDF, Word, Excel, រូបភាព)</label>
+                    <label for="recFileInput" class="border-2 border-dashed border-slate-300 hover:border-[#0284C7] bg-slate-50 hover:bg-sky-50/40 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer transition text-center">
+                        <i data-lucide="upload-cloud" class="w-8 h-8 text-[#0284C7] mb-1"></i>
+                        <span id="selectedFileNameDisplay" class="text-xs sm:text-sm font-medium text-slate-700">ចុចទីនេះដើម្បីជ្រើសរើសឯកសារ (Upload File)</span>
+                        <span class="text-[11px] text-slate-400 mt-0.5">គាំទ្រ PDF, DOCX, XLSX, PNG, JPG (រក្សាទុកក្នុង Google Drive)</span>
+                    </label>
+                    <input type="file" id="recFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" class="hidden" onchange="handleFileSelect(event)">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeRecordModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">បោះបង់</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-semibold shadow flex items-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>រក្សាទុកទិន្នន័យ</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: ADD CUSTOM CATEGORY / MODULE ==================== -->
+    <div id="categoryModal" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-[#0284C7] text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="folder-plus" class="w-5 h-5"></i>
+                    <span>បន្ថែមមុខងារ / ប្រភេទឯកសារថ្មី</span>
+                </h3>
+                <button onclick="closeCategoryModal()" class="p-1 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddCustomCategory(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះមុខងារ / ប្រភេទឯកសារថ្មី *</label>
+                    <input type="text" id="newCatName" required placeholder="ឧ. របាយការណ៍បង្រៀនបំប៉ន ឬ គម្រោង STEM"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ប្រភេទបញ្ចូលរង (Sub-input Type)</label>
+                    <select id="newCatSubType" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black">
+                        <option value="month">តាមខែនីមួយៗ (Monthly)</option>
+                        <option value="week">តាមសប្ដាហ៍នីមួយៗ (Weekly)</option>
+                        <option value="text">បញ្ចូលអក្សរទូទៅ (Custom Text)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">បោះបង់</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">បន្ថែមមុខងារ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: ADMIN ADD USER ==================== -->
+    <div id="userModal" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-rose-600 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">បន្ថែមគណនីអ្នកប្រើប្រាស់ថ្មី</h3>
+                <button onclick="closeUserModal()" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddUser(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះគណនី (FullName) *</label>
+                    <input type="text" id="newUserName" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">តួនាទី (Role) *</label>
+                    <select id="newUserRole" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black">
+                        <option value="head">ប្រធានក្រុមបច្ចេកទេស (head)</option>
+                        <option value="teacher">គ្រូបង្រៀន (teacher)</option>
+                        <option value="admin">Admin (admin)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ក្រុមបច្ចេកទេស (Department) *</label>
+                    <select id="newUserDept" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black">
+                        <option value="ជីវវិទ្យា">ជីវវិទ្យា</option>
+                        <option value="គណិតវិទ្យា">គណិតវិទ្យា</option>
+                        <option value="រូបវិទ្យា">រូបវិទ្យា</option>
+                        <option value="គីមីវិទ្យា">គីមីវិទ្យា</option>
+                        <option value="អក្សរសាស្ត្រខ្មែរ">អក្សរសាស្ត្រខ្មែរ</option>
+                        <option value="ភាសាអង់គ្លេស">ភាសាអង់គ្លេស</option>
+                        <option value="ប្រវត្តិវិទ្យា-ភូមិវិទ្យា">ប្រវត្តិវិទ្យា-ភូមិវិទ្យា</option>
+                        <option value="ព័ត៌មានវិទ្យា">ព័ត៌មានវិទ្យា</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">លេខកូដសម្ងាត់ (Passcode) *</label>
+                    <input type="text" id="newUserPass" required value="1234" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeUserModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">បោះបង់</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">បង្កើតគណនី</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: FILE PREVIEW ==================== -->
+    <div id="previewModal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-[#0284C7] text-white px-5 py-3.5 flex items-center justify-between">
+                <span id="previewFileName" class="font-semibold text-sm truncate">មើលឯកសារ</span>
+                <div class="flex items-center gap-2">
+                    <a id="previewDownloadBtn" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span>បើកក្នុង Google Drive</span>
+                    </a>
+                    <button onclick="closePreviewModal()" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+            <div id="previewBody" class="flex-1 bg-slate-900 flex items-center justify-center overflow-auto p-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: EDIT TOP ANNOUNCEMENT ==================== -->
+    <div id="announcementModal" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="bg-[#1D4ED8] text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="megaphone" class="w-5 h-5"></i>
+                    <span>កែសម្រួលផ្ទាំងជូនដំណឹងខាងលើ</span>
+                </h3>
+                <button onclick="closeAnnouncementModal()" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveTopAnnouncement(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">ខ្លឹមសារជូនដំណឹងសម្រាប់គ្រូបង្រៀន និងប្រធានក្រុម *</label>
+                    <textarea id="announcementInput" rows="3" required
+                              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-black focus:bg-white focus:ring-2 focus:ring-[#1D4ED8] focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAnnouncementModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">បោះបង់</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white text-xs font-semibold">រក្សាទុកសារជូនដំណឹង</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwfya4gwRzf69UsyMh8ad9uxPSBYKKE_UseLjNXrhtve4zH102Z9p9oZkVjtCkD1xRA/exec';
+
+        const STORAGE_RECORDS = 'plc_system_records_v2';
+        const STORAGE_USERS = 'plc_system_users_v2';
+        const STORAGE_CATEGORIES = 'plc_system_categories_v2';
+        const STORAGE_SESSION = 'plc_system_session_v2';
+        const STORAGE_ANNOUNCEMENT = 'plc_system_announcement_v2';
+
+        let currentUser = null;
+        let selectedDepartment = 'ALL';
+        let currentCategoryTab = 'all';
+        let currentPlcSubFilter = 'all';
+        let tempUploadedFile = null;
+        let categoryChartInst = null;
+        let deptChartInst = null;
+
+        function normalizeToISODate(dateVal) {
+            if (!dateVal) return '';
+            const str = String(dateVal).trim();
+
+            const dmyMatch = str.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+            if (dmyMatch) {
+                return `${dmyMatch[3]}-${dmyMatch[2]}-${dmyMatch[1]}`;
+            }
+
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+                return str;
+            }
+
+            const d = new Date(str);
+            if (!isNaN(d.getTime())) {
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            return str;
+        }
+
+        function formatDisplayDate(dateVal) {
+            const iso = normalizeToISODate(dateVal);
+            if (!iso) return '-';
+            const parts = iso.split('-');
+            if (parts.length === 3 && parts[0].length === 4) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return iso;
+        }
+
+        const DEFAULT_CATEGORIES = [
+            { id: 'plc', name: 'របាយការណ៍ប្រជុំ PLC', icon: 'users', subType: 'plc_select' },
+            { id: 'career', name: 'ផែនការគន្លងអាជីពតាមខែ', icon: 'trending-up', subType: 'month' },
+            { id: 'observation', name: 'របាយការណ៍សង្កេតថ្នាក់រៀន', icon: 'eye', subType: 'week' },
+            { id: 'study_tour', name: 'ទស្សនកិច្ចសិក្សា', icon: 'map-pin', subType: 'text' },
+            { id: 'others', name: 'ផ្សេងៗទៀត', icon: 'folder-plus', subType: 'text' }
+        ];
+
+        const DEFAULT_DEPARTMENTS = ['ជីវវិទ្យា', 'គណិតវិទ្យា', 'រូបវិទ្យា', 'គីមីវិទ្យា', 'អក្សរសាស្ត្រខ្មែរ', 'ភាសាអង់គ្លេស', 'ប្រវត្តិវិទ្យា-ភូមិវិទ្យា', 'ព័ត៌មានវិទ្យា'];
+
+        const DEFAULT_USERS = [
+            { id: 'U-01', name: 'ជុច ធារិត', role: 'admin', department: 'គ្រប់ក្រុមបច្ចេកទេស', school: 'វិទ្យាល័យ ព្រះអង្គឌួង', passcode: '123' },
+            { id: 'U-02', name: 'ជុច ធារិត', role: 'head', department: 'ជីវវិទ្យា', school: 'វិទ្យាល័យ ព្រះអង្គឌួង', passcode: '1234' },
+            { id: 'U-03', name: 'ជុច ធារិត', role: 'teacher', department: 'ជីវវិទ្យា', school: 'វិទ្យាល័យ ព្រះអង្គឌួង', passcode: '12345' },
+            { id: 'U-04', name: 'ម៉ៅ នីរុន', role: 'head', department: 'រូបវិទ្យា', school: 'វិទ្យាល័យ ព្រះអង្គឌួង', passcode: '456' },
+            { id: 'U-05', name: 'ម៉ៅ ចិត្រ', role: 'teacher', department: 'រូបវិទ្យា', school: 'វិទ្យាល័យ ព្រះអង្គឌួង', passcode: '4567' },
+            { id: 'U-06', name: 'ស សុភា', role: 'teacher', department: 'រូបវិទ្យា', school: 'វិទ្យាល័យ ព្រះអង្គឌួង', passcode: '45678' }
+        ];
+
+        const SAMPLE_RECORDS = [
+            {
+                id: 'REC-101',
+                category: 'plc',
+                subCategory: 'សម្រង់វត្តមាននិងអវត្តមាន',
+                title: 'សម្រង់វត្តមានប្រជុំ PLC សប្ដាហ៍ទី១ ស្ដីពីការរៀបចំកិច្ចតែងការបង្រៀន STEM',
+                department: 'រូបវិទ្យា',
+                date: '2026-12-05',
+                targetTeacher: 'ម៉ៅ នីរុន, ម៉ៅ ចិត្រ',
+                presentTeachers: ['ម៉ៅ នីរុន', 'ម៉ៅ ចិត្រ'],
+                absentTeachers: ['ស សុភា'],
+                attendance: 'វត្តមាន ២/៣ នាក់ (អវត្តមាន ១)',
+                description: 'ពិភាក្សាលើការបញ្ចូលពិសោធន៍រូបវិទ្យាថ្នាក់ទី១០ និងទី១១',
+                fileName: 'PLC_Minute_W1.pdf',
+                fileUrl: '',
+                academicYear: '2026-2027'
+            }
+        ];
+
+        window.onload = async function () {
+            lucide.createIcons();
+            initLocalData();
+            loadTopAnnouncement();
+
+            const saved = localStorage.getItem(STORAGE_SESSION);
+            if (saved) {
+                currentUser = JSON.parse(saved);
+                enterDashboard();
+            }
+
+            await syncWithGoogleCloud(false);
+        };
+
+        function initLocalData() {
+            if (!localStorage.getItem(STORAGE_USERS)) {
+                localStorage.setItem(STORAGE_USERS, JSON.stringify(DEFAULT_USERS));
+            }
+            if (!localStorage.getItem(STORAGE_CATEGORIES)) {
+                localStorage.setItem(STORAGE_CATEGORIES, JSON.stringify(DEFAULT_CATEGORIES));
+            }
+            if (!localStorage.getItem(STORAGE_RECORDS)) {
+                localStorage.setItem(STORAGE_RECORDS, JSON.stringify(SAMPLE_RECORDS));
+            }
+        }
+
+        function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]'); }
+        function saveUsers(list) { localStorage.setItem(STORAGE_USERS, JSON.stringify(list)); }
+        function getCategories() { return JSON.parse(localStorage.getItem(STORAGE_CATEGORIES) || '[]'); }
+        function saveCategories(list) { localStorage.setItem(STORAGE_CATEGORIES, JSON.stringify(list)); }
+        function getRecords() { return JSON.parse(localStorage.getItem(STORAGE_RECORDS) || '[]'); }
+        function saveRecords(list) { localStorage.setItem(STORAGE_RECORDS, JSON.stringify(list)); }
+
+        // ==================== TOP ANNOUNCEMENT BANNER ====================
+        function loadTopAnnouncement() {
+            const savedMsg = localStorage.getItem(STORAGE_ANNOUNCEMENT);
+            if (savedMsg) {
+                document.getElementById('topAnnouncementText').textContent = savedMsg;
+            }
+        }
+
+        function openAnnouncementModal() {
+            document.getElementById('announcementInput').value = document.getElementById('topAnnouncementText').textContent.trim();
+            document.getElementById('announcementModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAnnouncementModal() {
+            document.getElementById('announcementModal').classList.add('hidden');
+        }
+
+        function saveTopAnnouncement(e) {
+            e.preventDefault();
+            const newText = document.getElementById('announcementInput').value.trim();
+            if (!newText) return;
+            localStorage.setItem(STORAGE_ANNOUNCEMENT, newText);
+            document.getElementById('topAnnouncementText').textContent = newText;
+            closeAnnouncementModal();
+            showToast('បានធ្វើបច្ចុប្បន្នភាពផ្ទាំងជូនដំណឹងខាងលើរួចរាល់!', 'success');
+        }
+
+        // ==================== ទាញឈ្មោះសមាជិកតាមក្រុមបច្ចេកទេសនីមួយៗ ====================
+        function getMembersByDepartment(dept) {
+            const users = getUsers();
+            const targetDept = (dept || '').trim().toLowerCase();
+            const uniqueMap = new Map();
+
+            users.forEach(u => {
+                const uRole = (u.role || '').trim().toLowerCase();
+                const uDept = (u.department || '').trim().toLowerCase();
+                const uName = (u.name || '').trim();
+
+                if (!uName || uRole === 'admin') return;
+                if (uDept === targetDept) {
+                    if (!uniqueMap.has(uName)) {
+                        uniqueMap.set(uName, {
+                            name: uName,
+                            role: uRole,
+                            department: u.department
+                        });
+                    } else if (uRole === 'head') {
+                        uniqueMap.get(uName).role = 'head';
+                    }
+                }
+            });
+
+            return Array.from(uniqueMap.values());
+        }
+
+        // ==================== AUTHENTICATION ====================
+        function loginDemoRole(role) {
+            const users = getUsers();
+            const found = users.find(u => (u.role || '').toLowerCase() === role);
+            if (found) {
+                document.getElementById('authUserName').value = found.name;
+                document.getElementById('authSchoolName').value = found.school || 'វិទ្យាល័យ ព្រះអង្គឌួង';
+                document.getElementById('authPasscode').value = found.passcode;
+                document.getElementById('authForm').dispatchEvent(new Event('submit'));
+            }
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('authUserName').value.trim();
+            const school = document.getElementById('authSchoolName').value.trim();
+            const pass = document.getElementById('authPasscode').value.trim();
+
+            let users = getUsers();
+            let found = users.find(u => u.name.toLowerCase() === name.toLowerCase() && String(u.passcode) === pass);
+
+            if (!found) {
+                await syncWithGoogleCloud(false);
+                users = getUsers();
+                found = users.find(u => u.name.toLowerCase() === name.toLowerCase() && String(u.passcode) === pass);
+            }
+
+            if (!found) {
+                showToast('ឈ្មោះគណនី ឬលេខកូដសម្ងាត់មិនត្រឹមត្រូវ!', 'error');
+                return;
+            }
+
+            currentUser = { ...found, school: school || found.school };
+            localStorage.setItem(STORAGE_SESSION, JSON.stringify(currentUser));
+            enterDashboard();
+            showToast(`ស្វាគមន៍ ${currentUser.name} ចូលប្រើប្រាស់ប្រព័ន្ធ!`, 'success');
+        }
+
+        function logout() {
+            localStorage.removeItem(STORAGE_SESSION);
+            currentUser = null;
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('authView').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // ==================== ROLE PERMISSIONS & DASHBOARD SETUP ====================
+        function getAllAvailableDepartments() {
+            const set = new Set(DEFAULT_DEPARTMENTS);
+            getUsers().forEach(u => {
+                const d = (u.department || '').trim();
+                if (d && d !== 'គ្រប់ក្រុមបច្ចេកទេស') set.add(d);
+            });
+            return Array.from(set);
+        }
+
+        function enterDashboard() {
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+
+            const role = (currentUser.role || 'teacher').toLowerCase();
+            const roleLabels = {
+                admin: 'Admin (អ្នកគ្រប់គ្រងប្រព័ន្ធទាំងមូល)',
+                head: 'ប្រធានក្រុមបច្ចេកទេស',
+                teacher: 'គ្រូបង្រៀន'
+            };
+
+            document.getElementById('navUserName').textContent = currentUser.name;
+            document.getElementById('navRoleLabel').textContent = roleLabels[role] || role;
+            document.getElementById('bannerUserName').textContent = currentUser.name;
+            document.getElementById('bannerRoleBadge').textContent = roleLabels[role] || role;
+            document.getElementById('bannerSchool').textContent = currentUser.school;
+            document.getElementById('bannerDepartment').textContent = currentUser.department;
+
+            const allDepts = getAllAvailableDepartments();
+            const deptSelect = document.getElementById('departmentFilterSelect');
+            if (role === 'admin') {
+                selectedDepartment = 'ALL';
+                let opts = `<option value="ALL">🌐 គ្រប់ក្រុមបច្ចេកទេសទាំងអស់ (Admin)</option>`;
+                allDepts.forEach(d => opts += `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`);
+                deptSelect.innerHTML = opts;
+                deptSelect.disabled = false;
+            } else {
+                selectedDepartment = currentUser.department;
+                deptSelect.innerHTML = `<option value="${escapeHtml(currentUser.department)}">${escapeHtml(currentUser.department)}</option>`;
+                deptSelect.disabled = true;
+            }
+
+            const isAdmin = (role === 'admin');
+            const canEdit = (role === 'admin' || role === 'head');
+            document.getElementById('btnAddNewRecord').classList.toggle('hidden', !canEdit);
+            document.getElementById('btnManageCategories').classList.toggle('hidden', !canEdit);
+            document.getElementById('btnEditAnnouncement').classList.toggle('hidden', !canEdit);
+            document.getElementById('tableActionsHeader').classList.toggle('hidden', !canEdit);
+
+            document.getElementById('sideBtnUsersAdmin').classList.toggle('hidden', !isAdmin);
+            if (!isAdmin) {
+                document.getElementById('sectionUsersAdmin').classList.add('hidden');
+            }
+
+            if (role === 'admin') {
+                document.getElementById('permTitle').textContent = 'សិទ្ធិ Admin៖ គ្រប់គ្រងប្រព័ន្ធទាំងមូល';
+                document.getElementById('permDesc').textContent = 'អ្នកអាចមើលឃើញ បញ្ចូល កែសម្រួល លុបឯកសារគ្រប់ក្រុមបច្ចេកទេស បន្ថែមមុខងារ និងគ្រប់គ្រងគណនីអ្នកប្រើប្រាស់។';
+            } else if (role === 'head') {
+                document.getElementById('permTitle').textContent = `សិទ្ធិប្រធានក្រុមបច្ចេកទេស (${currentUser.department})`;
+                document.getElementById('permDesc').textContent = 'អ្នកអាចមើលឃើញ Upload ឯកសារ កែសម្រួល សម្រង់វត្តមាន/អវត្តមានសមាជិកក្រុម និងបន្ថែមមុខងារសម្រាប់ក្រុមរបស់ខ្លួន។';
+            } else {
+                document.getElementById('permTitle').textContent = `សិទ្ធិគ្រូបង្រៀន (${currentUser.department} - សម្រាប់តែមើលទិន្នន័យ)`;
+                document.getElementById('permDesc').textContent = 'អ្នកអាចពិនិត្យមើល និងទាញយករបាយការណ៍ប្រជុំ PLC ផែនការគន្លងអាជីព និងស្ថិតិវត្តមាន/អវត្តមាន។';
+            }
+
+            switchMainSection('records');
+            renderCategoryTabs();
+            renderRecordsTable();
+            lucide.createIcons();
+        }
+
+        function handleDepartmentFilterChange(val) {
+            selectedDepartment = val;
+            renderCategoryTabs();
+            renderRecordsTable();
+            if (!document.getElementById('sectionStatistics').classList.contains('hidden')) {
+                initStatisticsFilters();
+            }
+        }
+
+        // ==================== DYNAMIC CATEGORY TABS ====================
+        function renderCategoryTabs() {
+            const categories = getCategories();
+            const records = getFilteredRecordsByRole();
+            const container = document.getElementById('categoryTabsContainer');
+
+            let html = `
+                <button onclick="switchCategoryTab('all')" id="catTab_all"
+                    class="tab-pill ${currentCategoryTab === 'all' ? 'tab-pill-active' : 'text-slate-600 hover:bg-slate-100'} px-4 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>ទាំងអស់</span>
+                    <span class="px-2 py-0.2 rounded-full bg-slate-200 text-slate-800 text-[11px]">${records.length}</span>
+                </button>
+            `;
+
+            categories.forEach(cat => {
+                const count = records.filter(r => r.category === cat.id).length;
+                const activeClass = currentCategoryTab === cat.id ? 'tab-pill-active' : 'text-slate-600 hover:bg-slate-100';
+                html += `
+                    <button onclick="switchCategoryTab('${cat.id}')" id="catTab_${cat.id}"
+                        class="tab-pill ${activeClass} px-4 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2">
+                        <i data-lucide="${cat.icon || 'folder'}" class="w-4 h-4"></i>
+                        <span>${escapeHtml(cat.name)}</span>
+                        <span class="px-2 py-0.2 rounded-full bg-slate-200 text-slate-800 text-[11px]">${count}</span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function switchCategoryTab(catId) {
+            currentCategoryTab = catId;
+            const plcBar = document.getElementById('plcSubFilterBar');
+            if (catId === 'plc') {
+                plcBar.classList.remove('hidden');
+            } else {
+                plcBar.classList.add('hidden');
+                currentPlcSubFilter = 'all';
+            }
+            renderCategoryTabs();
+            renderRecordsTable();
+        }
+
+        function setPlcSubFilter(sub) {
+            currentPlcSubFilter = sub;
+            ['all', 'plan', 'agenda', 'minutes', 'attendance'].forEach(k => {
+                const btn = document.getElementById('plcSub_' + k);
+                if (btn) btn.className = 'px-3 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-50';
+            });
+            const mapKey = {
+                'all': 'all',
+                'ផែនការប្រជុំប្រចាំឆ្នាំ': 'plan',
+                'របៀបវារៈប្រជុំតាមសប្ដាហ៍': 'agenda',
+                'កំណត់ហេតុប្រជុំ': 'minutes',
+                'សម្រង់វត្តមាននិងអវត្តមាន': 'attendance'
+            };
+            const activeBtn = document.getElementById('plcSub_' + mapKey[sub]);
+            if (activeBtn) activeBtn.className = 'px-3 py-1 rounded-lg bg-[#0284C7] text-white text-xs font-semibold';
+            renderRecordsTable();
+        }
+
+        // ==================== FILTERING & RENDERING TABLE ====================
+        function getFilteredRecordsByRole() {
+            const all = getRecords();
+            const year = document.getElementById('academicYearSelect').value;
+
+            return all.filter(rec => {
+                if (rec.academicYear && rec.academicYear !== year) return false;
+
+                if (currentUser.role === 'admin') {
+                    return selectedDepartment === 'ALL' || rec.department === selectedDepartment;
+                }
+                if (currentUser.role === 'head') {
+                    return rec.department === currentUser.department;
+                }
+                if (currentUser.role === 'teacher') {
+                    const matchDept = rec.department === currentUser.department;
+                    const matchTeacher = !rec.targetTeacher ||
+                                         rec.targetTeacher.includes('ទាំងអស់') ||
+                                         rec.targetTeacher.toLowerCase().includes(currentUser.name.toLowerCase()) ||
+                                         (Array.isArray(rec.absentTeachers) && rec.absentTeachers.includes(currentUser.name));
+                    return matchDept && matchTeacher;
+                }
+                return false;
+            });
+        }
+
+        function renderRecordsTable() {
+            const tbody = document.getElementById('recordsTableBody');
+            const emptyState = document.getElementById('tableEmptyState');
+            const query = (document.getElementById('tableSearchInput').value || '').toLowerCase();
+            const canEdit = (currentUser.role === 'admin' || currentUser.role === 'head');
+            const categories = getCategories();
+
+            const list = getFilteredRecordsByRole().filter(rec => {
+                const matchCat = currentCategoryTab === 'all' || rec.category === currentCategoryTab;
+                const matchSub = currentPlcSubFilter === 'all' || rec.subCategory === currentPlcSubFilter;
+                const formattedDate = formatDisplayDate(rec.date);
+                const matchSearch = !query ||
+                    (rec.title || '').toLowerCase().includes(query) ||
+                    (rec.subCategory || '').toLowerCase().includes(query) ||
+                    (rec.description || '').toLowerCase().includes(query) ||
+                    formattedDate.includes(query);
+                return matchCat && matchSub && matchSearch;
+            });
+
+            tbody.innerHTML = '';
+            if (list.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            list.forEach((rec, idx) => {
+                const catObj = categories.find(c => c.id === rec.category);
+                const catName = catObj ? catObj.name : rec.category;
+                const displayDate = formatDisplayDate(rec.date);
+
+                const actionBtns = canEdit ? `
+                    <td class="py-3 px-3 text-center whitespace-nowrap sticky right-0 bg-white">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openRecordModal('${rec.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold">កែ</button>
+                            <button onclick="deleteRecord('${rec.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-semibold">លុប</button>
+                        </div>
+                    </td>
+                ` : '';
+
+                const absentBadge = (Array.isArray(rec.absentTeachers) && rec.absentTeachers.length > 0)
+                    ? `<div class="text-[10px] text-rose-600 font-semibold mt-0.5">អវត្តមាន៖ ${escapeHtml(rec.absentTeachers.join(', '))}</div>`
+                    : '';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="py-3 px-3 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-[#0284C7] border border-sky-200 text-xs font-semibold">${escapeHtml(catName)}</span>
+                    </td>
+                    <td class="py-3 px-3 whitespace-nowrap font-medium text-indigo-700">${escapeHtml(rec.subCategory || '-')}</td>
+                    <td class="py-3 px-3">
+                        <div class="font-semibold text-slate-800">${escapeHtml(rec.title)}</div>
+                        <div class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(rec.description || '')}</div>
+                    </td>
+                    <td class="py-3 px-3 whitespace-nowrap font-medium">${escapeHtml(rec.department)}</td>
+                    <td class="py-3 px-3 whitespace-nowrap font-semibold text-slate-700">${escapeHtml(displayDate)}</td>
+                    <td class="py-3 px-3 text-xs">
+                        <div class="font-medium text-slate-700 line-clamp-1">${escapeHtml(rec.targetTeacher || 'គ្រូទាំងអស់')}</div>
+                        <div class="text-[11px] text-emerald-700 font-semibold">${escapeHtml(rec.attendance || '')}</div>
+                        ${absentBadge}
+                    </td>
+                    <td class="py-3 px-3 text-center whitespace-nowrap">
+                        ${rec.fileName ? `
+                            <button onclick="previewRecordFile('${rec.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                <span class="max-w-[100px] truncate">${escapeHtml(rec.fileName)}</span>
+                            </button>
+                        ` : '<span class="text-slate-300">គ្មានឯកសារ</span>'}
+                    </td>
+                    ${actionBtns}
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // ==================== CHECKBOXES ATTENDANCE BY DEPARTMENT ====================
+        function renderDepartmentCheckboxes(presetPresent = null, presetAbsent = null) {
+            const dept = document.getElementById('recDepartment').value;
+            const container = document.getElementById('memberCheckboxesContainer');
+            const members = getMembersByDepartment(dept);
+
+            if (members.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-xs text-slate-500 italic py-2">មិនទាន់មានឈ្មោះគ្រូបង្រៀនក្នុងក្រុម "${escapeHtml(dept)}" ក្នុងតារាង Users នៅឡើយទេ (សូមចុច Sync ឬបន្ថែមគណនី)។</div>`;
+                updateCheckboxAttendanceSummary(false);
+                return;
+            }
+
+            container.innerHTML = members.map((m, idx) => {
+                let isChecked = true;
+                if (Array.isArray(presetPresent) && Array.isArray(presetAbsent)) {
+                    isChecked = presetPresent.includes(m.name) && !presetAbsent.includes(m.name);
+                }
+                const roleTag = m.role === 'head' ? 'ប្រធានក្រុម' : 'គ្រូបង្រៀន';
+                return `
+                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border ${isChecked ? 'border-emerald-300' : 'border-rose-300'} cursor-pointer hover:bg-slate-50 transition select-none">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" class="member-att-checkbox w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                                   value="${escapeHtml(m.name)}" ${isChecked ? 'checked' : ''}
+                                   onchange="updateCheckboxAttendanceSummary(true)">
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(m.name)}</div>
+                                <div class="text-[10px] text-slate-400">${roleTag}</div>
+                            </div>
+                        </div>
+                        <span class="att-status-pill px-2 py-0.5 rounded-md text-[10px] font-bold ${isChecked ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            ${isChecked ? 'វត្តមាន' : 'អវត្តមាន'}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+
+            updateCheckboxAttendanceSummary(!presetPresent);
+        }
+
+        function toggleAllMemberCheckboxes(checkedState) {
+            document.querySelectorAll('.member-att-checkbox').forEach(cb => {
+                cb.checked = checkedState;
+            });
+            updateCheckboxAttendanceSummary(true);
+        }
+
+        function updateCheckboxAttendanceSummary(autoFillFields = true) {
+            const checkboxes = Array.from(document.querySelectorAll('.member-att-checkbox'));
+            const present = [];
+            const absent = [];
+
+            checkboxes.forEach(cb => {
+                const label = cb.closest('label');
+                const badge = label ? label.querySelector('.att-status-pill') : null;
+                if (cb.checked) {
+                    present.push(cb.value);
+                    if (label) {
+                        label.classList.remove('border-rose-300');
+                        label.classList.add('border-emerald-300');
+                    }
+                    if (badge) {
+                        badge.textContent = 'វត្តមាន';
+                        badge.className = 'att-status-pill px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-700';
+                    }
+                } else {
+                    absent.push(cb.value);
+                    if (label) {
+                        label.classList.remove('border-emerald-300');
+                        label.classList.add('border-rose-300');
+                    }
+                    if (badge) {
+                        badge.textContent = 'អវត្តមាន';
+                        badge.className = 'att-status-pill px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700';
+                    }
+                }
+            });
+
+            const total = checkboxes.length;
+            const summaryEl = document.getElementById('attendanceLiveSummary');
+            summaryEl.innerHTML = `សង្ខេប៖ <span class="text-emerald-700">វត្តមាន ${present.length}/${total} នាក់</span> | <span class="text-rose-600">អវត្តមាន ${absent.length} នាក់</span> ${absent.length > 0 ? '(' + escapeHtml(absent.join(', ')) + ')' : ''}`;
+
+            if (autoFillFields && total > 0) {
+                document.getElementById('recTargetTeacher').value = present.length > 0 ? present.join(', ') : 'គ្មាន';
+                document.getElementById('recAttendance').value = `វត្តមាន ${present.length}/${total} នាក់ (អវត្តមាន ${absent.length})`;
+            }
+        }
+
+        // ==================== ADD / EDIT RECORD MODAL ====================
+        function openRecordModal(editId = null) {
+            tempUploadedFile = null;
+            document.getElementById('recordForm').reset();
+            document.getElementById('editRecordId').value = '';
+            document.getElementById('selectedFileNameDisplay').textContent = 'ចុចទីនេះដើម្បីជ្រើសរើសឯកសារ (Upload File)';
+
+            const cats = getCategories();
+            const catSelect = document.getElementById('recCategory');
+            catSelect.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+            const deptSelect = document.getElementById('recDepartment');
+            const allDepts = getAllAvailableDepartments();
+            if (currentUser.role === 'admin') {
+                deptSelect.innerHTML = allDepts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+            } else {
+                deptSelect.innerHTML = `<option value="${escapeHtml(currentUser.department)}">${escapeHtml(currentUser.department)}</option>`;
+            }
+
+            if (editId) {
+                const rec = getRecords().find(r => r.id === editId);
+                if (rec) {
+                    document.getElementById('recordModalTitle').innerHTML = `<span>កែសម្រួលឯកសារ / របាយការណ៍</span>`;
+                    document.getElementById('editRecordId').value = rec.id;
+                    catSelect.value = rec.category;
+                    deptSelect.value = rec.department;
+                    handleRecCategoryChange();
+                    document.getElementById('recSubCategorySelect').value = rec.subCategory;
+                    document.getElementById('recSubCategoryInput').value = rec.subCategory;
+                    document.getElementById('recDate').value = normalizeToISODate(rec.date);
+                    document.getElementById('recTitle').value = rec.title;
+                    document.getElementById('recTargetTeacher').value = rec.targetTeacher || '';
+                    document.getElementById('recAttendance').value = rec.attendance || '';
+                    document.getElementById('recDescription').value = rec.description || '';
+                    if (rec.fileName) {
+                        document.getElementById('selectedFileNameDisplay').textContent = `ឯកសារបច្ចុប្បន្ន៖ ${rec.fileName}`;
+                    }
+                    renderDepartmentCheckboxes(rec.presentTeachers || null, rec.absentTeachers || null);
+                }
+            } else {
+                document.getElementById('recordModalTitle').innerHTML = `<span>បញ្ចូលឯកសារ / របាយការណ៍ថ្មី</span>`;
+                if (currentCategoryTab !== 'all') catSelect.value = currentCategoryTab;
+                document.getElementById('recDate').value = normalizeToISODate(new Date());
+                handleRecCategoryChange();
+                renderDepartmentCheckboxes();
+            }
+
+            document.getElementById('recordModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeRecordModal() { document.getElementById('recordModal').classList.add('hidden'); }
+
+        function handleRecCategoryChange() {
+            const catId = document.getElementById('recCategory').value;
+            const catObj = getCategories().find(c => c.id === catId);
+            const sel = document.getElementById('recSubCategorySelect');
+            const inp = document.getElementById('recSubCategoryInput');
+            const lbl = document.getElementById('subCategoryLabel');
+
+            if (catObj && catObj.subType === 'plc_select') {
+                sel.classList.remove('hidden');
+                inp.classList.add('hidden');
+                lbl.textContent = 'ផ្នែកនៃរបាយការណ៍ប្រជុំ PLC *';
+            } else {
+                sel.classList.add('hidden');
+                inp.classList.remove('hidden');
+                if (catObj && catObj.subType === 'month') {
+                    lbl.textContent = 'ប្រចាំខែ (Month) *';
+                    inp.placeholder = 'ឧ. ខែមករា ២០២៦';
+                } else if (catObj && catObj.subType === 'week') {
+                    lbl.textContent = 'សប្ដាហ៍ទី / ថ្នាក់ទី *';
+                    inp.placeholder = 'ឧ. សប្ដាហ៍ទី២ - ថ្នាក់ទី១១A';
+                } else {
+                    lbl.textContent = 'ផ្នែករង / ចំណាត់ថ្នាក់ *';
+                    inp.placeholder = 'បញ្ចូលព័ត៌មានបន្ថែម...';
+                }
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                tempUploadedFile = {
+                    fileName: file.name,
+                    fileType: file.type,
+                    fileBase64: ev.target.result
+                };
+                document.getElementById('selectedFileNameDisplay').textContent = `បានជ្រើសរើស៖ ${file.name}`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleSaveRecord(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editRecordId').value;
+            const category = document.getElementById('recCategory').value;
+            const catObj = getCategories().find(c => c.id === category);
+            const subCategory = (catObj && catObj.subType === 'plc_select')
+                ? document.getElementById('recSubCategorySelect').value
+                : document.getElementById('recSubCategoryInput').value.trim();
+
+            const rawDate = document.getElementById('recDate').value;
+
+            const checkboxes = Array.from(document.querySelectorAll('.member-att-checkbox'));
+            const presentTeachers = checkboxes.filter(cb => cb.checked).map(cb => cb.value);
+            const absentTeachers = checkboxes.filter(cb => !cb.checked).map(cb => cb.value);
+
+            const recordObj = {
+                id: editId || ('REC-' + Date.now().toString().slice(-6)),
+                category,
+                subCategory,
+                department: document.getElementById('recDepartment').value,
+                date: rawDate,
+                title: document.getElementById('recTitle').value.trim(),
+                targetTeacher: document.getElementById('recTargetTeacher').value.trim(),
+                presentTeachers,
+                absentTeachers,
+                attendance: document.getElementById('recAttendance').value.trim(),
+                description: document.getElementById('recDescription').value.trim(),
+                academicYear: document.getElementById('academicYearSelect').value,
+                fileName: tempUploadedFile ? tempUploadedFile.fileName : '',
+                fileData: tempUploadedFile ? tempUploadedFile.fileBase64 : '',
+                fileUrl: ''
+            };
+
+            let all = getRecords();
+            if (editId) {
+                const idx = all.findIndex(r => r.id === editId);
+                if (idx !== -1) {
+                    recordObj.fileName = tempUploadedFile ? tempUploadedFile.fileName : all[idx].fileName;
+                    recordObj.fileData = tempUploadedFile ? tempUploadedFile.fileBase64 : all[idx].fileData;
+                    recordObj.fileUrl = all[idx].fileUrl;
+                    all[idx] = recordObj;
+                }
+            } else {
+                all.unshift(recordObj);
+            }
+
+            saveRecords(all);
+            closeRecordModal();
+            renderCategoryTabs();
+            renderRecordsTable();
+            showToast('កំពុងរក្សាទុក និងបញ្ជូនទិន្នន័យ...', 'info');
+
+            const recordForSheet = {
+                ...recordObj,
+                date: formatDisplayDate(rawDate),
+                presentTeachersStr: presentTeachers.join(', '),
+                absentTeachersStr: absentTeachers.join(', ')
+            };
+
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'saveRecord',
+                        actor: currentUser,
+                        record: recordForSheet,
+                        fileBase64: tempUploadedFile ? tempUploadedFile.fileBase64 : ''
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    if (data.fileUrl) {
+                        recordObj.fileUrl = data.fileUrl;
+                        recordObj.fileData = '';
+                        saveRecords(all);
+                        renderRecordsTable();
+                    }
+                    showToast('បានរក្សាទុកទិន្នន័យជោគជ័យ!', 'success');
+                }
+            } catch (err) {
+                showToast('បានរក្សាទុកទិន្នន័យរួចរាល់ (រក្សាទុកក្នុងឧបករណ៍)', 'warning');
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (!confirm('តើអ្នកពិតជាចង់លុបឯកសារនេះមែនទេ?')) return;
+            const updated = getRecords().filter(r => r.id !== id);
+            saveRecords(updated);
+            renderCategoryTabs();
+            renderRecordsTable();
+            showToast('បានលុបឯកសាររួចរាល់', 'info');
+
+            try {
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'deleteRecord', recordId: id })
+                });
+            } catch (e) {}
+        }
+
+        // ==================== CUSTOM CATEGORY / MODULE ====================
+        function openCategoryModal() { document.getElementById('categoryModal').classList.remove('hidden'); }
+        function closeCategoryModal() { document.getElementById('categoryModal').classList.add('hidden'); }
+
+        function handleAddCustomCategory(e) {
+            e.preventDefault();
+            const name = document.getElementById('newCatName').value.trim();
+            const subType = document.getElementById('newCatSubType').value;
+            const cats = getCategories();
+            cats.push({
+                id: 'cat_' + Date.now().toString().slice(-5),
+                name,
+                icon: 'folder-check',
+                subType
+            });
+            saveCategories(cats);
+            closeCategoryModal();
+            renderCategoryTabs();
+            showToast(`បានបន្ថែមមុខងារ "${name}" ដោយជោគជ័យ!`, 'success');
+        }
+
+        // ==================== ADMIN USER MANAGEMENT (SYNCED WITH GOOGLE SHEET) ====================
+        function renderUsersAdminTable() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const tbody = document.getElementById('usersAdminTableBody');
+            const users = getUsers();
+            tbody.innerHTML = users.map((u, i) => `
+                <tr>
+                    <td class="py-3 px-3">${i + 1}</td>
+                    <td class="py-3 px-3 font-mono text-xs text-slate-500">${escapeHtml(u.id)}</td>
+                    <td class="py-3 px-3 font-semibold">${escapeHtml(u.name)}</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-xs font-bold">${(u.role || '').toUpperCase()}</span></td>
+                    <td class="py-3 px-3">${escapeHtml(u.department)}</td>
+                    <td class="py-3 px-3 font-mono">${escapeHtml(u.passcode)}</td>
+                    <td class="py-3 px-3 text-center">
+                        ${(u.role || '').toLowerCase() !== 'admin' ? `<button onclick="deleteUser('${u.id}')" class="text-rose-600 hover:underline text-xs font-semibold">លុប</button>` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openUserModal() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast('អ្នកគ្មានសិទ្ធិគ្រប់គ្រងគណនីអ្នកប្រើប្រាស់ទេ!', 'error');
+                return;
+            }
+            document.getElementById('userModal').classList.remove('hidden');
+        }
+        function closeUserModal() { document.getElementById('userModal').classList.add('hidden'); }
+
+        async function handleAddUser(e) {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast('អ្នកគ្មានសិទ្ធិបង្កើតគណនីថ្មីទេ!', 'error');
+                return;
+            }
+            const users = getUsers();
+            const newUser = {
+                id: 'U-' + String(users.length + 1).padStart(2, '0') + '-' + Date.now().toString().slice(-3),
+                name: document.getElementById('newUserName').value.trim(),
+                role: document.getElementById('newUserRole').value,
+                department: document.getElementById('newUserDept').value.trim(),
+                school: currentUser.school,
+                passcode: document.getElementById('newUserPass').value.trim()
+            };
+            users.push(newUser);
+            saveUsers(users);
+            closeUserModal();
+            renderUsersAdminTable();
+            showToast('កំពុងរក្សាទុកគណនីទៅ Google Sheet...', 'info');
+
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'saveUser', user: newUser })
+                });
+                const data = await res.json();
+                if (data.status === 'success' && Array.isArray(data.users)) {
+                    saveUsers(data.users);
+                    renderUsersAdminTable();
+                    showToast('បានបង្កើតគណនីថ្មីក្នុង Google Sheet ជោគជ័យ!', 'success');
+                }
+            } catch (err) {
+                showToast('បានរក្សាទុកគណនីក្នុងឧបករណ៍រួចរាល់', 'warning');
+            }
+        }
+
+        async function deleteUser(id) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            if (!confirm('តើអ្នកពិតជាចង់លុបគណនីនេះមែនទេ?')) return;
+            saveUsers(getUsers().filter(u => u.id !== id));
+            renderUsersAdminTable();
+
+            try {
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'deleteUser', userId: id })
+                });
+                showToast('បានលុបគណនីរួចរាល់', 'info');
+            } catch (err) {}
+        }
+
+        // ==================== PREVIEW, STATS & ATTENDANCE BY DATE ====================
+        function previewRecordFile(id) {
+            const rec = getRecords().find(r => r.id === id);
+            if (!rec) return;
+            document.getElementById('previewFileName').textContent = rec.fileName || rec.title;
+            const body = document.getElementById('previewBody');
+            const dlBtn = document.getElementById('previewDownloadBtn');
+
+            if (rec.fileUrl) {
+                dlBtn.href = rec.fileUrl;
+                body.innerHTML = `<iframe src="${rec.fileUrl.replace('/view', '/preview')}" class="w-full h-full rounded-lg bg-white"></iframe>`;
+            } else if (rec.fileData) {
+                dlBtn.href = rec.fileData;
+                dlBtn.download = rec.fileName;
+                if (rec.fileData.startsWith('data:image')) {
+                    body.innerHTML = `<img src="${rec.fileData}" class="max-h-full max-w-full object-contain rounded-lg">`;
+                } else {
+                    body.innerHTML = `<iframe src="${rec.fileData}" class="w-full h-full rounded-lg bg-white"></iframe>`;
+                }
+            } else {
+                body.innerHTML = `<div class="text-white text-center p-6">ឯកសារ៖ ${escapeHtml(rec.fileName)} (រក្សាទុកបាន)</div>`;
+            }
+            document.getElementById('previewModal').classList.remove('hidden');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('previewModal').classList.add('hidden');
+            document.getElementById('previewBody').innerHTML = '';
+        }
+
+        function switchMainSection(sec) {
+            if (sec === 'backend') return;
+
+            if (sec === 'usersAdmin' && (!currentUser || currentUser.role !== 'admin')) {
+                showToast('មុខងារនេះសម្រាប់តែ Admin ប៉ុណ្ណោះ!', 'error');
+                return;
+            }
+
+            ['records', 'statistics', 'usersAdmin'].forEach(s => {
+                const el = document.getElementById('section' + s.charAt(0).toUpperCase() + s.slice(1));
+                const btn = document.getElementById('sideBtn' + s.charAt(0).toUpperCase() + s.slice(1));
+                if (el) el.classList.toggle('hidden', s !== sec);
+                if (btn) {
+                    btn.className = s === sec
+                        ? 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sky-50 text-[#0284C7] border border-sky-200/70 transition'
+                        : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition';
+                }
+            });
+            if (sec === 'statistics') renderStats();
+            if (sec === 'usersAdmin') renderUsersAdminTable();
+        }
+
+        function initStatisticsFilters() {
+            const cats = getCategories();
+            const catSel = document.getElementById('statCategoryFilter');
+            catSel.innerHTML = `<option value="ALL">ទាំងអស់ (គ្រប់សកម្មភាព)</option>` +
+                cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+            const deptSel = document.getElementById('statDeptFilter');
+            const allDepts = getAllAvailableDepartments();
+            if (currentUser.role === 'admin') {
+                deptSel.innerHTML = allDepts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+                if (selectedDepartment !== 'ALL') deptSel.value = selectedDepartment;
+                deptSel.disabled = false;
+            } else {
+                deptSel.innerHTML = `<option value="${escapeHtml(currentUser.department)}">${escapeHtml(currentUser.department)}</option>`;
+                deptSel.disabled = true;
+            }
+
+            onStatFilterChange();
+        }
+
+        function onStatFilterChange() {
+            const catId = document.getElementById('statCategoryFilter').value;
+            const dept = document.getElementById('statDeptFilter').value;
+            const recs = getFilteredRecordsByRole().filter(r => {
+                const matchCat = (catId === 'ALL' || r.category === catId);
+                const matchDept = (r.department === dept);
+                return matchCat && matchDept;
+            });
+
+            const dateSel = document.getElementById('statDateRecordFilter');
+            if (recs.length === 0) {
+                dateSel.innerHTML = `<option value="">-- មិនទាន់មានទិន្នន័យកាលបរិច្ឆេទ --</option>`;
+            } else {
+                dateSel.innerHTML = recs.map(r => {
+                    const dStr = formatDisplayDate(r.date);
+                    return `<option value="${r.id}">${dStr} • ${escapeHtml(r.title)}</option>`;
+                }).join('');
+            }
+
+            renderAttendanceDateBreakdown();
+        }
+
+        function renderAttendanceDateBreakdown() {
+            const cats = getCategories();
+            const catId = document.getElementById('statCategoryFilter').value;
+            const dept = document.getElementById('statDeptFilter').value;
+            const recId = document.getElementById('statDateRecordFilter').value;
+
+            const deptMembers = getMembersByDepartment(dept);
+            const allDeptNames = deptMembers.map(m => m.name);
+            const rec = getRecords().find(r => r.id === recId);
+
+            const catName = catId === 'ALL' ? 'សកម្មភាពទាំងអស់' : (cats.find(c => c.id === catId)?.name || catId);
+            document.getElementById('statBoxActivityName').textContent = rec ? rec.title : catName;
+
+            if (!rec) {
+                const totalM = allDeptNames.length;
+                document.getElementById('statBoxTotalTeachers').textContent = totalM;
+                document.getElementById('statBoxPresentCount').textContent = `0 (0%)`;
+                document.getElementById('statBoxAbsentCount').textContent = `0`;
+                document.getElementById('statDetailHeaderTitle').textContent = `ក្រុមបច្ចេកទេស៖ ${dept}`;
+                document.getElementById('statDetailSubInfo').textContent = `មិនទាន់មានកំណត់ត្រាសម្រាប់កាលបរិច្ឆេទនេះទេ | ចំនួនគ្រូសរុប៖ ${totalM} នាក់`;
+                document.getElementById('statBadgePresent').textContent = `វត្តមាន៖ 0 (0%)`;
+                document.getElementById('statBadgeAbsent').textContent = `អវត្តមាន៖ 0`;
+                document.getElementById('presentListHeader').innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>មានវត្តមាន (0 នាក់)</span>`;
+                document.getElementById('absentListHeader').innerHTML = `<i data-lucide="x-circle" class="w-4 h-4"></i><span>អវត្តមាន (0 នាក់)</span>`;
+                document.getElementById('presentTeachersList').innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">មិនមានទិន្នន័យ</div>`;
+                document.getElementById('absentTeachersList').innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">មិនមានទិន្នន័យ</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            let presentList = [];
+            let absentList = [];
+
+            if (Array.isArray(rec.presentTeachers) || Array.isArray(rec.absentTeachers)) {
+                presentList = Array.isArray(rec.presentTeachers) ? [...rec.presentTeachers] : [];
+                absentList = Array.isArray(rec.absentTeachers) ? [...rec.absentTeachers] : [];
+                allDeptNames.forEach(name => {
+                    if (!presentList.includes(name) && !absentList.includes(name)) {
+                        absentList.push(name);
+                    }
+                });
+            } else {
+                const targetStr = (rec.targetTeacher || '').toLowerCase();
+                if (!targetStr || targetStr.includes('ទាំងអស់')) {
+                    presentList = [...allDeptNames];
+                    absentList = [];
+                } else {
+                    allDeptNames.forEach(name => {
+                        if (targetStr.includes(name.toLowerCase())) presentList.push(name);
+                        else absentList.push(name);
+                    });
+                }
+            }
+
+            const total = presentList.length + absentList.length;
+            const pct = total > 0 ? Math.round((presentList.length / total) * 100) : 0;
+            const dateDisplay = formatDisplayDate(rec.date);
+
+            document.getElementById('statBoxTotalTeachers').textContent = total;
+            document.getElementById('statBoxPresentCount').textContent = `${presentList.length} (${pct}%)`;
+            document.getElementById('statBoxAbsentCount').textContent = `${absentList.length}`;
+
+            document.getElementById('statDetailHeaderTitle').textContent = `ក្រុមបច្ចេកទេស៖ ${dept} (${dateDisplay})`;
+            document.getElementById('statDetailSubInfo').textContent = `ប្រធានបទ៖ ${rec.title} | ចំនួនគ្រូសរុប៖ ${total} នាក់`;
+            document.getElementById('statBadgePresent').textContent = `វត្តមាន៖ ${presentList.length} (${pct}%)`;
+            document.getElementById('statBadgeAbsent').textContent = `អវត្តមាន៖ ${absentList.length}`;
+
+            document.getElementById('presentListHeader').innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>មានវត្តមាន (${presentList.length} នាក់)</span>`;
+            document.getElementById('absentListHeader').innerHTML = `<i data-lucide="x-circle" class="w-4 h-4"></i><span>អវត្តមាន (${absentList.length} នាក់)</span>`;
+
+            document.getElementById('presentTeachersList').innerHTML = presentList.length > 0
+                ? presentList.map((name, i) => `
+                    <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-emerald-200/80 shadow-2xs">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">${i + 1}. ${escapeHtml(name)}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-bold">មានវត្តមាន</span>
+                    </div>
+                `).join('')
+                : `<div class="text-xs text-slate-400 py-4 text-center">គ្មានគ្រូមានវត្តមានទេ</div>`;
+
+            document.getElementById('absentTeachersList').innerHTML = absentList.length > 0
+                ? absentList.map((name, i) => `
+                    <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-rose-200/80 shadow-2xs">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">${i + 1}. ${escapeHtml(name)}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-600 text-[11px] font-bold">អវត្តមាន</span>
+                    </div>
+                `).join('')
+                : `<div class="text-xs text-emerald-700 font-semibold py-4 text-center">វត្តមានគ្រប់ចំនួន ១០០% (គ្មានអវត្តមាន)</div>`;
+
+            lucide.createIcons();
+        }
+
+        function renderStats() {
+            initStatisticsFilters();
+
+            const recs = getFilteredRecordsByRole();
+            const cats = getCategories();
+
+            document.getElementById('statsCardsGrid').innerHTML = cats.slice(0, 4).map(c => {
+                const count = recs.filter(r => r.category === c.id).length;
+                return `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <p class="text-xs text-slate-500 font-medium">${escapeHtml(c.name)}</p>
+                        <h4 class="text-2xl font-bold text-slate-800 mt-1">${count} <span class="text-xs font-normal text-slate-400">ឯកសារ</span></h4>
+                    </div>
+                `;
+            }).join('');
+
+            const ctx1 = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChartInst) categoryChartInst.destroy();
+            categoryChartInst = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: cats.map(c => c.name),
+                    datasets: [{
+                        data: cats.map(c => recs.filter(r => r.category === c.id).length),
+                        backgroundColor: ['#0284C7', '#10B981', '#F59E0B', '#6366F1', '#EC4899']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const deptCounts = {};
+            recs.forEach(r => deptCounts[r.department] = (deptCounts[r.department] || 0) + 1);
+            const ctx2 = document.getElementById('deptChart').getContext('2d');
+            if (deptChartInst) deptChartInst.destroy();
+            deptChartInst = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(deptCounts),
+                    datasets: [{ label: 'ចំនួនឯកសារ', data: Object.values(deptCounts), backgroundColor: '#0284C7', borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function exportRecordsCSV() {
+            const recs = getFilteredRecordsByRole();
+            let csv = '\uFEFFល.រ,មុខងារ,ផ្នែករង,ចំណងជើង,ក្រុមបច្ចេកទេស,កាលបរិច្ឆេទ (ថ្ងៃ-ខែ-ឆ្នាំ),គ្រូមានវត្តមាន,គ្រូអវត្តមាន,កំណត់សម្គាល់វត្តមាន,ឯកសារ\n';
+            recs.forEach((r, i) => {
+                const pStr = Array.isArray(r.presentTeachers) ? r.presentTeachers.join('; ') : (r.targetTeacher || '');
+                const aStr = Array.isArray(r.absentTeachers) ? r.absentTeachers.join('; ') : '';
+                csv += `${i + 1},"${r.category}","${r.subCategory}","${r.title}","${r.department}","${formatDisplayDate(r.date)}","${pStr}","${aStr}","${r.attendance || ''}","${r.fileName || ''}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `PLC_Report_${selectedDepartment}.csv`;
+            a.click();
+        }
+
+        async function syncWithGoogleCloud(notify = false) {
+            const icon = document.getElementById('syncIcon');
+            if (icon) icon.classList.add('animate-spin');
+            try {
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'syncAll' })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    if (Array.isArray(data.users) && data.users.length > 0) {
+                        saveUsers(data.users);
+                    }
+                    if (Array.isArray(data.records)) {
+                        const cleanedRecords = data.records.map(r => ({
+                            ...r,
+                            date: normalizeToISODate(r.date)
+                        }));
+                        saveRecords(cleanedRecords);
+                    }
+                    if (data.driveFolderUrl) {
+                        const btn = document.getElementById('sidebarDriveFolderBtn');
+                        btn.href = data.driveFolderUrl;
+                        btn.classList.remove('hidden');
+                    }
+                    if (currentUser) {
+                        renderCategoryTabs();
+                        renderRecordsTable();
+                        if (!document.getElementById('sectionUsersAdmin').classList.contains('hidden')) {
+                            renderUsersAdminTable();
+                        }
+                        if (!document.getElementById('sectionStatistics').classList.contains('hidden')) {
+                            initStatisticsFilters();
+                        }
+                    }
+                    if (notify) showToast('បានទាញទិន្នន័យ និងឈ្មោះអ្នកប្រើប្រាស់ពី Google Sheet ជោគជ័យ!', 'success');
+                }
+            } catch (e) {
+                if (notify) showToast('មិនអាចតភ្ជាប់ទិន្នន័យបានទេ សូមពិនិត្យអ៊ីនធឺណិត!', 'warning');
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        function changeAcademicYear() {
+            renderCategoryTabs();
+            renderRecordsTable();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+        }
+
+        function togglePasswordVisibility(id, iconId) {
+            const inp = document.getElementById(id);
+            const icon = document.getElementById(iconId);
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            icon.setAttribute('data-lucide', inp.type === 'password' ? 'eye-off' : 'eye');
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'info') {
+            const colors = { success: 'bg-emerald-700', error: 'bg-rose-600', warning: 'bg-amber-600', info: 'bg-slate-800' };
+            const div = document.createElement('div');
+            div.className = `pointer-events-auto px-4 py-3 rounded-xl text-white text-xs sm:text-sm font-medium shadow-lg ${colors[type]}`;
+            div.textContent = msg;
+            document.getElementById('toastContainer').appendChild(div);
+            setTimeout(() => div.remove(), 3500);
+        }
+    </script>
+</body>
+</html>
