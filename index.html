@@ -14,6 +14,9 @@
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/11vpWk73Z-wSeRR88ySEKnYtLyBVzOosK">
     <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/11vpWk73Z-wSeRR88ySEKnYtLyBVzOosK">
 
+    <!-- OneSignal Web Push SDK (សម្រាប់លោតសារដូច Telegram/Chat ទោះបិទ App) -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -277,7 +280,13 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 sm:gap-3">
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <!-- ប៊ូតុងបើកការជូនដំណឹងលើទូរសព្ទ/កុំព្យូទ័រ -->
+                    <button type="button" id="btnEnablePush" onclick="requestPushPermission(true)" title="បើកការជូនដំណឹងដូច Telegram/Chat" class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-xs">
+                        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                        <span class="hidden md:inline">បើកជូនដំណឹង</span>
+                    </button>
+
                     <!-- ប៊ូតុងដំឡើង App លើ Dashboard Header -->
                     <button type="button" onclick="triggerInstallApp()" title="ដំឡើង App លើទូរសព្ទ ឬកុំព្យូទ័រ" class="install-app-btn flex items-center gap-1.5 bg-[#0284C7] hover:bg-[#0369A1] text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-xs">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -530,6 +539,39 @@
                                 <i data-lucide="download" class="w-4 h-4"></i>
                                 <span>ទាញយករបាយការណ៍សរុប (CSV)</span>
                             </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== ADMIN ALL-DEPARTMENTS ATTENDANCE SUMMARY ==================== -->
+                    <div id="adminAllDeptAttendancePanel" class="hidden bg-white p-5 sm:p-6 rounded-2xl border-2 border-[#0284C7]/40 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="clipboard-check" class="w-5 h-5 text-[#0284C7]"></i>
+                                    <span>ត្រួតពិនិត្យចំនួនវត្តមាន និងអវត្តមានគ្រប់ក្រុមបច្ចេកទេស (Admin)</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">បូកសរុបទិន្នន័យពីគ្រប់ក្រុមបច្ចេកទេសទាំងអស់ តាមខែដែលបានជ្រើសរើសខាងក្រោម</p>
+                            </div>
+                            <button onclick="broadcastAllDeptAttendance()" class="px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>ផ្ញើសារជូនដំណឹងវត្តមានទៅប្រព័ន្ធទាំងមូល</span>
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white">
+                                        <th class="py-2.5 px-3 text-center w-10">#</th>
+                                        <th class="py-2.5 px-3">ក្រុមបច្ចេកទេស</th>
+                                        <th class="py-2.5 px-3 text-center">ចំនួនដងប្រជុំ</th>
+                                        <th class="py-2.5 px-3 text-center">វត្តមានសរុប</th>
+                                        <th class="py-2.5 px-3 text-center">អវត្តមានសរុប</th>
+                                        <th class="py-2.5 px-3 text-center">អត្រាវត្តមាន</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminAllDeptAttTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
                         </div>
                     </div>
 
@@ -1052,7 +1094,9 @@
 
     <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
     <script>
-        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyYfLgh1sUFKBzhL28cFjCyJLMokefR4Sgxx3o5VtK0dscxVy98Q8c5Tkq6Rr8rtnLV/exec';
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwDDF4oapukbcFTA-MJxVjeQkWje9E-qGJmZLJFMkkJAfAG9pNQdnWgMUknm54HyLqR/exec';
+        // ដាក់ OneSignal App ID របស់លោកគ្រូនៅទីនេះ ដើម្បីឱ្យលោតសារដូច Telegram/Chat ទោះបិទ App
+        const ONESIGNAL_APP_ID = 'cbcf8100-0251-429d-ab2f-3dc121820f96';
 
         const STORAGE_RECORDS = 'plc_system_records_v2';
         const STORAGE_USERS = 'plc_system_users_v2';
@@ -1060,6 +1104,7 @@
         const STORAGE_NOTIFICATIONS = 'plc_system_notifications_v1';
         const STORAGE_SESSION = 'plc_system_session_v2';
         const STORAGE_ANNOUNCEMENT = 'plc_system_announcement_v2';
+        const STORAGE_SEEN_NOTIFS = 'plc_system_seen_notif_ids_v1';
 
         let currentUser = null;
         let selectedDepartment = 'ALL';
@@ -1069,16 +1114,103 @@
         let categoryChartInst = null;
         let deptChartInst = null;
         let deferredInstallPrompt = null;
+        let swRegistration = null;
 
-        // ==================== PWA SERVICE WORKER & INSTALL APP ====================
+        // ==================== ONESIGNAL INIT ====================
+        if (ONESIGNAL_APP_ID) {
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            OneSignalDeferred.push(async function(OneSignal) {
+                await OneSignal.init({
+                    appId: ONESIGNAL_APP_ID,
+                    notifyButton: { enable: false },
+                    allowLocalhostAsSecureOrigin: true,
+                    serviceWorkerParam: { scope: './' },
+                    serviceWorkerPath: 'OneSignalSDKWorker.js'
+                });
+                if (currentUser && currentUser.department) {
+                    OneSignal.User.addTag("department", currentUser.department);
+                    OneSignal.User.addTag("role", currentUser.role || "teacher");
+                }
+            });
+        }
+
+        // ==================== PWA SERVICE WORKER & PUSH NOTIFICATIONS ====================
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                navigator.serviceWorker.register('./sw.js').then((reg) => {
+                    swRegistration = reg;
+                }).catch((err) => {
                     console.warn('Service Worker registration failed:', err);
                 });
             });
         }
 
+        async function requestPushPermission(showFeedback = false) {
+            if (!('Notification' in window)) {
+                if (showFeedback) showToast('ឧបករណ៍/Browser នេះមិនគាំទ្រការលោតសារជូនដំណឹងទេ!', 'warning');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+                updatePushButtonState();
+                if (showFeedback) showToast('បានបើកការជូនដំណឹងលើឧបករណ៍របស់អ្នករួចរាល់!', 'success');
+                if (ONESIGNAL_APP_ID && window.OneSignalDeferred) {
+                    window.OneSignalDeferred.push(function(OneSignal) {
+                        OneSignal.Notifications.requestPermission();
+                    });
+                }
+            } else if (showFeedback) {
+                showToast('សូមអនុញ្ញាត (Allow) Notifications ក្នុងការកំណត់ Browser ដើម្បីទទួលសារ។', 'warning');
+            }
+        }
+
+        function updatePushButtonState() {
+            const btn = document.getElementById('btnEnablePush');
+            if (!btn || !('Notification' in window)) return;
+            if (Notification.permission === 'granted') {
+                btn.className = 'flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-xs';
+                btn.innerHTML = `<i data-lucide="bell-ring" class="w-3.5 h-3.5"></i><span class="hidden md:inline">បានបើកជូនដំណឹង</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function triggerDeviceNotification(title, body) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const opts = {
+                body: body || '',
+                icon: 'https://lh3.googleusercontent.com/d/11vpWk73Z-wSeRR88ySEKnYtLyBVzOosK',
+                badge: 'https://lh3.googleusercontent.com/d/11vpWk73Z-wSeRR88ySEKnYtLyBVzOosK',
+                vibrate: [200, 100, 200]
+            };
+            if (swRegistration && swRegistration.showNotification) {
+                swRegistration.showNotification(title, opts);
+            } else {
+                new Notification(title, opts);
+            }
+        }
+
+        function checkNewNotificationsAndAlert(newList) {
+            if (!currentUser || !Array.isArray(newList)) return;
+            const seenRaw = localStorage.getItem(STORAGE_SEEN_NOTIFS);
+            const seenIds = seenRaw ? new Set(JSON.parse(seenRaw)) : new Set();
+            const isFirstLoad = !seenRaw;
+
+            newList.forEach(n => {
+                const isForMe = currentUser.role === 'admin' || n.targetDept === 'ALL' || n.targetDept === currentUser.department;
+                if (isForMe && !seenIds.has(n.id)) {
+                    if (!isFirstLoad) {
+                        triggerDeviceNotification(
+                            n.title || 'ជូនដំណឹងថ្មី CPD',
+                            n.message || `ថ្ងៃកំណត់៖ ${formatDisplayDate(n.dueDate)}`
+                        );
+                    }
+                    seenIds.add(n.id);
+                }
+            });
+            localStorage.setItem(STORAGE_SEEN_NOTIFS, JSON.stringify(Array.from(seenIds)));
+        }
+
+        // ==================== PWA INSTALL APP ====================
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
@@ -1189,6 +1321,7 @@
             lucide.createIcons();
             initLocalData();
             loadTopAnnouncement();
+            updatePushButtonState();
 
             // លាក់ប៊ូតុងដំឡើងប្រសិនបើកំពុងបើកជា App (Standalone Mode)
             if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
@@ -1206,6 +1339,13 @@
             }
 
             await syncWithGoogleCloud(false);
+
+            // ពិនិត្យសារជូនដំណឹងថ្មីរៀងរាល់ 60 វិនាទី ពេលបើក App ទុកចោល
+            setInterval(() => {
+                if (currentUser && navigator.onLine) {
+                    syncWithGoogleCloud(false);
+                }
+            }, 60000);
         });
 
         function initLocalData() {
@@ -1360,6 +1500,7 @@
             document.getElementById('tableActionsHeader').classList.toggle('hidden', !canEdit);
 
             document.getElementById('sideBtnUsersAdmin').classList.toggle('hidden', !isAdmin);
+            document.getElementById('adminAllDeptAttendancePanel').classList.toggle('hidden', !isAdmin);
             if (!isAdmin) document.getElementById('sectionUsersAdmin').classList.add('hidden');
 
             if (role === 'admin') {
@@ -1376,10 +1517,18 @@
                 document.getElementById('notifPermSubtitle').textContent = `បង្ហាញការជូនដំណឹងពី Admin និងប្រធានក្រុម ${currentUser.department}។`;
             }
 
+            if (ONESIGNAL_APP_ID && window.OneSignalDeferred) {
+                window.OneSignalDeferred.push(function(OneSignal) {
+                    OneSignal.User.addTag("department", currentUser.department || "ALL");
+                    OneSignal.User.addTag("role", role);
+                });
+            }
+
             switchMainSection('records');
             renderCategoryTabs();
             renderRecordsTable();
             updateNotificationBadge();
+            updatePushButtonState();
             lucide.createIcons();
         }
 
@@ -1393,6 +1542,107 @@
             if (!document.getElementById('sectionNotifications').classList.contains('hidden')) {
                 renderNotifications();
             }
+        }
+
+        // ==================== ADMIN ALL-DEPARTMENTS ATTENDANCE SUMMARY ====================
+        function getAllDepartmentsAttendanceStats(monthFilter = 'ALL') {
+            const year = document.getElementById('academicYearSelect').value;
+            const depts = getAllAvailableDepartments();
+            const attRecords = getRecords().filter(r => {
+                if (r.academicYear && r.academicYear !== year) return false;
+                const isAtt = (r.subCategory === 'សម្រង់វត្តមាននិងអវត្តមាន');
+                const matchMonth = (monthFilter === 'ALL' || getMonthFromDate(r.date) === monthFilter);
+                return isAtt && matchMonth;
+            });
+
+            return depts.map(dept => {
+                const deptMembers = getMembersByDepartment(dept).map(m => m.name);
+                const deptRecs = attRecords.filter(r => r.department === dept);
+                let totalPresent = 0;
+                let totalAbsent = 0;
+
+                deptRecs.forEach(rec => {
+                    if (Array.isArray(rec.presentTeachers) || Array.isArray(rec.absentTeachers)) {
+                        const p = Array.isArray(rec.presentTeachers) ? rec.presentTeachers.length : 0;
+                        const a = Array.isArray(rec.absentTeachers) ? rec.absentTeachers.length : 0;
+                        totalPresent += p;
+                        totalAbsent += a;
+                    } else {
+                        const targetStr = (rec.targetTeacher || '').toLowerCase();
+                        if (!targetStr || targetStr.includes('ទាំងអស់')) {
+                            totalPresent += deptMembers.length;
+                        } else {
+                            deptMembers.forEach(name => {
+                                if (targetStr.includes(name.toLowerCase())) totalPresent++;
+                                else totalAbsent++;
+                            });
+                        }
+                    }
+                });
+
+                const total = totalPresent + totalAbsent;
+                const pct = total > 0 ? Math.round((totalPresent / total) * 100) : 0;
+                return { dept, meetings: deptRecs.length, present: totalPresent, absent: totalAbsent, pct };
+            });
+        }
+
+        function renderAdminAllDeptAttendance() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const monthFilter = document.getElementById('statMonthFilter').value || 'ALL';
+            const rows = getAllDepartmentsAttendanceStats(monthFilter);
+            const tbody = document.getElementById('adminAllDeptAttTableBody');
+
+            tbody.innerHTML = rows.map((r, i) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 text-center font-semibold text-slate-500">${i + 1}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(r.dept)}</td>
+                    <td class="py-2.5 px-3 text-center font-semibold">${r.meetings} ដង</td>
+                    <td class="py-2.5 px-3 text-center font-bold text-emerald-700">${r.present}</td>
+                    <td class="py-2.5 px-3 text-center font-bold text-rose-600">${r.absent}</td>
+                    <td class="py-2.5 px-3 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${r.pct >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${r.pct}%
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function broadcastAllDeptAttendance() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const monthSelect = document.getElementById('statMonthFilter');
+            const monthFilter = monthSelect.value || 'ALL';
+            const monthLabel = monthSelect.options[monthSelect.selectedIndex].text;
+            const stats = getAllDepartmentsAttendanceStats(monthFilter);
+
+            const summaryLines = stats.map(s =>
+                `${s.dept}: ប្រជុំ ${s.meetings}ដង | វត្តមាន ${s.present} | អវត្តមាន ${s.absent} (${s.pct}%)`
+            ).join(' • ');
+
+            const newNotif = {
+                id: 'NOTIF-' + Date.now().toString().slice(-6),
+                title: `របាយការណ៍ត្រួតពិនិត្យវត្តមាន និងអវត្តមាន (${monthLabel})`,
+                targetDept: 'ALL',
+                dueDate: normalizeToISODate(new Date()),
+                message: summaryLines,
+                createdBy: currentUser.name,
+                createdByRole: 'admin',
+                createdAt: new Date().toISOString()
+            };
+
+            const list = getNotifications();
+            list.unshift(newNotif);
+            saveNotifications(list);
+            updateNotificationBadge();
+            triggerDeviceNotification(newNotif.title, newNotif.message);
+            showToast('បានផ្ញើរបាយការណ៍វត្តមានគ្រប់ក្រុមទៅកាន់ប្រព័ន្ធទាំងមូលជោគជ័យ!', 'success');
+
+            try {
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'saveNotification', notification: newNotif })
+                });
+            } catch (err) {}
         }
 
         // ==================== DYNAMIC CATEGORY TABS ====================
@@ -1793,7 +2043,7 @@
             closeRecordModal();
             renderCategoryTabs();
             renderRecordsTable();
-            showToast('កំពុងរក្សាទុក និងបញ្ជូនទិន្នន័យ...', 'info');
+            showToast('កំពុងរក្សាទុកទិន្នន័យ...', 'info');
 
             const recordForSheet = {
                 ...recordObj,
@@ -1955,6 +2205,7 @@
             saveNotifications(list);
             closeNotificationModal();
             renderNotifications();
+            triggerDeviceNotification(newNotif.title, newNotif.message || `ថ្ងៃកំណត់៖ ${formatDisplayDate(newNotif.dueDate)}`);
             showToast('បានផ្ញើការជូនដំណឹង និងកំណត់ថ្ងៃប្រមូលរួចរាល់!', 'success');
 
             try {
@@ -2174,6 +2425,7 @@
                 }).join('');
             }
             renderAttendanceDateBreakdown();
+            renderAdminAllDeptAttendance();
         }
 
         function renderAttendanceDateBreakdown() {
@@ -2344,6 +2596,7 @@
                         saveRecords(data.records.map(r => ({ ...r, date: normalizeToISODate(r.date) })));
                     }
                     if (Array.isArray(data.notifications)) {
+                        checkNewNotificationsAndAlert(data.notifications);
                         saveNotifications(data.notifications);
                     }
                     if (data.driveFolderUrl) {
