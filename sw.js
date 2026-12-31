@@ -64,8 +64,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'ជូនដំណឹងថ្មី CPD', {
       body: data.body || '',
-      icon: 'https://lh3.googleusercontent.com/d/11vpWk73Z-wSeRR88ySEKnYtLyBVzOosK',
-      badge: 'https://lh3.googleusercontent.com/d/11vpWk73Z-wSeRR88ySEKnYtLyBVzOosK',
+      icon: 'https://lh3.googleusercontent.com/d/1nW68U5oFOXN6jO_sug6XMNr_ePhCmJ7o',
+      badge: 'https://lh3.googleusercontent.com/d/1nW68U5oFOXN6jO_sug6XMNr_ePhCmJ7o',
       vibrate: [200, 100, 200],
       data: { url: './index.html' }
     })
